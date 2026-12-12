@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#ffd702">
+  <meta name="theme-color" content="#102A43">
   <meta property="og:title" content="Cite by The Citation Agency: local sites &amp; audits built to get found">
   <meta property="og:description" content="Cite delivers $260 one-time owner-controlled local websites, $17 written visibility checks, free PostLab Facebook post scans &amp; hyper-local directory authority. Zero monthly retainers or logins.">
   <meta property="og:type" content="website">
@@ -185,20 +185,20 @@
   </script>
   <style>
     :root {
-      --yellow: #ffd702;
-      --yellow-strong: #ffd702;
-      --yellow-soft: #ffe86a;
-      --yellow-pale: #fff8cf;
-      --ink: #0f0f1a;
-      --cloud: #f5f5f8;
+      --yellow: #c96b45;
+      --yellow-strong: #b25733;
+      --yellow-soft: #df9576;
+      --yellow-pale: #f5e8dc;
+      --ink: #102a43;
+      --cloud: #f7f4ee;
       --paper: #ffffff;
-      --muted: #4d4d5a;
-      --brown: #3c3728;
-      --green: #3ecc82;
-      --purple: #6b43c9;
+      --muted: #4a5968;
+      --brown: #243b53;
+      --green: #607d68;
+      --purple: #b25733;
       --cyan: #2c8fa8;
-      --line: rgba(15, 15, 26, 0.12);
-      --shadow: 0 18px 50px rgba(15, 15, 26, 0.1);
+      --line: rgba(16, 42, 67, 0.14);
+      --shadow: 0 18px 50px rgba(16, 42, 67, 0.09);
       --font-sans: "Outfit", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -239,7 +239,7 @@
       top: 0;
       z-index: 50;
       min-height: 76px;
-      background: rgba(255, 250, 240, 0.94);
+      background: rgba(247, 244, 238, 0.95);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--line);
@@ -312,22 +312,22 @@
     .btn-primary {
       background: var(--ink);
       color: #ffffff;
-      box-shadow: 0 10px 28px rgba(23, 18, 13, 0.18);
+      box-shadow: 0 10px 28px rgba(16, 42, 67, 0.2);
     }
-    .btn-primary:hover { background: #1e1e32; }
+    .btn-primary:hover { background: #0b1f33; }
     .btn-secondary {
       background: #ffffff;
       color: var(--ink);
-      border-color: rgba(15, 15, 26, 0.14);
-      box-shadow: 0 6px 18px rgba(15, 15, 26, 0.06);
+      border-color: rgba(16, 42, 67, 0.16);
+      box-shadow: 0 6px 18px rgba(16, 42, 67, 0.06);
     }
-    .btn-secondary:hover { background: #fafafe; }
+    .btn-secondary:hover { background: #fdfbf8; }
     .btn-yellow {
       background: var(--yellow);
-      color: var(--ink);
-      box-shadow: 0 12px 26px rgba(177, 128, 0, 0.22);
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(178, 87, 51, 0.28);
     }
-    .btn-yellow:hover { background: #f2cc00; }
+    .btn-yellow:hover { background: var(--yellow-strong); }
     .btn-outline-light {
       background: transparent;
       color: #ffffff;
@@ -337,7 +337,7 @@
     .btn-block { width: 100%; }
 
     /* Bands */
-    .brand-bg { background: var(--yellow); color: var(--ink); }
+    .brand-bg { background: linear-gradient(135deg, #f7efe5 0%, #edd8c4 60%, #e3c3a6 100%); color: var(--ink); }
     .bg-cloud { background: var(--cloud); color: var(--ink); }
     .bg-paper { background: var(--paper); color: var(--ink); }
     .bg-night { background: var(--ink); color: #ffffff; }
@@ -530,7 +530,7 @@
     }
     .audit-eyebrow {
       display: inline-block;
-      background: rgba(107, 67, 201, 0.12);
+      background: rgba(201, 107, 69, 0.13);
       color: var(--purple);
       font-size: 12px;
       font-weight: 900;
@@ -565,13 +565,13 @@
       height: 34px;
       border-radius: 8px;
       background: var(--yellow);
-      border: 1.5px solid rgba(15, 15, 26, 0.2);
+      border: 1.5px solid var(--yellow-strong);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       font-weight: 900;
-      color: var(--ink);
+      color: #ffffff;
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -780,6 +780,7 @@
     }
     .home-compare thead th.col-cite {
       background: var(--yellow);
+      color: #ffffff;
       border-top: 4px solid var(--ink);
     }
     .home-compare tbody td {
@@ -795,7 +796,7 @@
       color: var(--ink);
     }
     .home-compare tbody td.col-cite {
-      background: var(--yellow);
+      background: var(--yellow-pale);
       color: var(--ink);
       font-weight: 800;
     }
@@ -820,7 +821,7 @@
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--yellow);
+      color: #f3c4a8;
       margin: 0;
     }
     .proof-card h3 {
@@ -994,7 +995,7 @@
       text-decoration: none;
       margin-bottom: 12px;
     }
-    .footer-brand .brand-word { color: var(--yellow); font-size: 32px; }
+    .footer-brand .brand-word { color: #f7f4ee; font-size: 32px; }
     .footer-col h4 {
       margin: 0 0 14px;
       font-size: 13px;
@@ -1684,14 +1685,14 @@
       <div class="footer-top">
         <div>
           <a href="#top" class="footer-brand" aria-label="Cite by The Citation Agency">
-            <img src="/assets/favicon-192x192.png" alt="Cite by The Citation Agency" width="40" height="40" style="border-radius:9px;">
+            <img src="/assets/cite-icon.png" alt="Cite by The Citation Agency" width="40" height="40" class="footer-logo-badge" style="width:40px;height:40px;object-fit:contain;border-radius:9px;padding:4px;background:#f5e8dc;">
             <span class="brand-word">cite.</span>
           </a>
           <p style="margin:0 0 14px;font-size:14px;max-width:300px;line-height:1.6;">
             Owner-controlled local websites ($260), written visibility checks ($17), and free Facebook post diagnostics—built by <strong style="color:#ffffff;">The Citation Agency</strong> in San Tan Valley, AZ.
           </p>
           <p style="margin:0;font-size:13px;">
-            <a href="mailto:contact@thecitationagency.com" style="color:var(--yellow);text-decoration:none;font-weight:700;">contact@thecitationagency.com</a>
+            <a href="mailto:contact@thecitationagency.com" style="color:#f3c4a8;text-decoration:none;font-weight:700;">contact@thecitationagency.com</a>
           </p>
         </div>
 
