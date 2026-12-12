@@ -212,9 +212,8 @@
           <h2 style="margin:0 0 6px;font-size:28px;font-weight:900;letter-spacing:-0.02em;">Send a quick note</h2>
           <p style="margin:0 0 22px;font-size:15px;color:var(--muted);">We never ask for your Google Business Profile or Facebook password—just public details.</p>
 
-          <form id="cite-contact-form" name="cite-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-            <input type="hidden" name="form-name" value="cite-contact">
-            <p hidden><label>Leave blank: <input name="bot-field"></label></p>
+          <form id="cite-contact-form" method="POST" novalidate>
+            <p hidden><label>Leave blank: <input id="c-website" name="website" tabindex="-1" autocomplete="off"></label></p>
 
             <div class="field-group">
               <label for="c-name">Your name *</label>
@@ -234,20 +233,21 @@
             <div class="field-group">
               <label for="c-topic">What can we help with?</label>
               <select id="c-topic" name="topic">
-                <option value="$260 AI Search-Ready Local Website">$260 AI Search-Ready Local Website (One-Time)</option>
-                <option value="$17 Written Public Visibility Check">$17 Written Public Visibility Check (One-Time)</option>
-                <option value="$143 Live Setup &amp; Launch Session">$143 1-on-1 Live Setup &amp; Walkthrough</option>
-                <option value="San Tan Valley Pros Directory Edit / Listing">San Tan Valley Pros Directory Edit / Listing</option>
-                <option value="PostLab / Facebook Reach Question">PostLab / Facebook Post Reach Question</option>
+                <option value="$17 Written Public Visibility Check (Fix Pack)">$17 Written Public Visibility Check / Fix Pack (One-Time)</option>
+                <option value="Free Site Check / Audit Question">Question About My Free Site Check Score</option>
+                <option value="$260 Website via The Citation Agency">Optional $260 Local Website (The Citation Agency)</option>
+                <option value="$143 Live Setup &amp; Walkthrough">$143 1-on-1 Live Setup &amp; Walkthrough</option>
+                <option value="San Tan Valley Pros / PostLab Question">San Tan Valley Pros or PostLab Question</option>
               </select>
             </div>
 
             <div class="field-group">
               <label for="c-message">Message or current website URL *</label>
-              <textarea id="c-message" name="message" required placeholder="Share your current website (if you have one), trade, or question..."></textarea>
+              <textarea id="c-message" name="message" required placeholder="Share your current website URL, trade, or question..."></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width:100%;">Send Message →</button>
+            <button type="submit" id="c-submit" class="btn btn-primary" style="width:100%;">Send Message →</button>
+            <p style="margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center;">Delivered directly to <strong>contact@thecitationagency.com</strong>.</p>
             <div id="contact-status" class="form-status" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -267,24 +267,58 @@
   <script>
     (() => {
       const form = document.getElementById('cite-contact-form');
+      const btn = document.getElementById('c-submit');
       const status = document.getElementById('contact-status');
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         status.className = 'form-status';
-        const formData = new FormData(form);
+        status.textContent = '';
+
+        const payload = {
+          name: document.getElementById('c-name').value.trim(),
+          email: document.getElementById('c-email').value.trim(),
+          businessName: document.getElementById('c-business').value.trim(),
+          topic: document.getElementById('c-topic').value,
+          message: document.getElementById('c-message').value.trim(),
+          website: document.getElementById('c-website').value.trim(),
+        };
+
+        if (payload.name.length < 2) {
+          status.textContent = 'Please enter your name.';
+          status.classList.add('is-err');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) {
+          status.textContent = 'Please enter a valid email address.';
+          status.classList.add('is-err');
+          return;
+        }
+        if (payload.message.length < 5) {
+          status.textContent = 'Please enter a brief message or your website URL.';
+          status.classList.add('is-err');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
         try {
-          const res = await fetch('/', {
+          const res = await fetch('/.netlify/functions/contact', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams(formData).toString(),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
           });
-          if (!res.ok) throw new Error('fallback');
-          status.textContent = 'Message sent! Jeremy will reply to your email shortly.';
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Unable to send right now.');
+          status.textContent = data.message || 'Message sent! Delivered to contact@thecitationagency.com.';
           status.classList.add('is-ok');
           form.reset();
-        } catch {
-          status.innerHTML = 'Local preview mode: email <a href="mailto:contact@thecitationagency.com">contact@thecitationagency.com</a> directly or message us on <a href="https://m.me/TheCitationAgency" target="_blank" rel="noopener noreferrer">Messenger</a>.';
-          status.classList.add('is-ok');
+        } catch (err) {
+          status.innerHTML = `${err.message} Or email <a href="mailto:contact@thecitationagency.com" style="text-decoration:underline;">contact@thecitationagency.com</a> directly.`;
+          status.classList.add('is-err');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send Message →';
         }
       });
     })();

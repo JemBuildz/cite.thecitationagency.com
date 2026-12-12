@@ -2,9 +2,10 @@
   "name": "cite-thecitationagency",
   "version": "1.0.0",
   "private": true,
-  "description": "Cite by The Citation Agency — Owner-controlled local websites, free Google & AI Visibility Scanner, and editorial guides.",
+  "description": "Cite by The Citation Agency — Free Google & AI Website Visibility Scanner, $17 Copy-Paste Fix Packs, and Local Visibility Guides.",
   "dependencies": {
     "@google/genai": "^2.32.0",
+    "nodemailer": "^10.6.6",
     "santanvalley-pros": "file:../thecitationagency.com-santanvalley-pros"
   }
 }
