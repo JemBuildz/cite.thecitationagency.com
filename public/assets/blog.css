@@ -284,6 +284,7 @@ img, svg { max-width: 100%; display: block; }
 .blog-card[hidden] { display: none !important; }
 .blog-card-media {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
   background: #fff7c7;
@@ -393,6 +394,7 @@ img, svg { max-width: 100%; display: block; }
 }
 .blog-post-hero-image {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
   border: 1px solid var(--line);
