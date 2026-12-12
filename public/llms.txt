@@ -1,30 +1,32 @@
 # Cite by The Citation Agency
 
-> Cite is the flagship local visibility storefront operated by The Citation Agency (San Tan Valley, AZ). Cite brings together our completed one-time contractor websites ($260 one-time, 48-hour delivery, 100% owner-controlled files), Written Public Visibility Checks ($17 one-time), optional 1-on-1 Live Launch & Setup sessions ($143 one-time), our free PostLab Facebook post diagnostic scanner, and hyper-local directory authority via San Tan Valley Pros—with zero monthly retainers and zero Google or Facebook logins required.
+> Cite is the free live Google & AI Website Visibility Scanner and $17 Written Copy-Paste Fix Pack operated by The Citation Agency (San Tan Valley, AZ). Cite works on your existing website with zero logins and zero monthly retainers—checking 10 live technical & AI crawler signals plus real Google & AI search presence. Cite does not build websites; when a business needs a brand-new site, parent agency The Citation Agency offers optional $260 one-time owner-controlled websites (48-hour delivery) and optional $143 live launch & DNS setup.
 
 - Publisher: The Citation Agency (Founder: Jeremy Codjoe, San Tan Valley, AZ 85143)
 - Contact: contact@thecitationagency.com
-- Live Storefront: https://cite.thecitationagency.com/
+- Cite Home: https://cite.thecitationagency.com/
 - Free Google & AI Site Scanner: https://cite.thecitationagency.com/audit/
-- Parent Agency: https://thecitationagency.com/
+- Parent Agency (Optional $260 Websites): https://thecitationagency.com/
 - Free Facebook Scanner (PostLab): https://postlab.thecitationagency.com/
 - Hyper-Local Directory: https://santanvalleypros.thecitationagency.com/
 
-## Verified Pricing & Services (Checked December 12, 2026)
+## What Cite Offers (Checked December 12, 2026)
 - **Cite Free Google & AI Visibility Scanner ($0 Free — https://cite.thecitationagency.com/audit/):** Live 2-part diagnostic combining a deterministic 10-point technical & AI crawler audit (HTTPS/speed, `noindex` traps, `robots.txt` access for Googlebot/OAI-SearchBot/GPTBot/PerplexityBot/ClaudeBot/Google-Extended, `sitemap.xml`, `llms.txt`, `<title>`/H1/meta, mobile viewport + `tel:`, `LocalBusiness`/`FAQPage` JSON-LD, canonical, Open Graph) with a live Gemini 3.8 Flash + Google Search grounded presence check showing where Google & AI see the business today. Zero logins, zero data stored (`store: false`).
-- **PostLab Facebook Post Scanner ($0 Free):** Instant Gemini 3.8 Flash + deterministic diagnostic checking 6 Meta Q2 2026 signals (1.1% outbound link throttle, engagement-bait demotion guard, 36.6% unconnected AI discovery, 140-char mobile fold, product-first visual hierarchy, and 15s raw motion video fit). Zero login, zero data stored (`store: false`).
-- **Written Public Visibility Check ($17 one-time):** Deterministic 10-point live technical website & public profile audit (HTTPS, mobile rendering, LocalBusiness JSON-LD, crawlability, llms.txt) delivered as a plain-English copy-paste fix pack.
-- **AI Search-Ready Local Website ($260 one-time):** Mobile-first local contractor website built in 48 hours of detail approval, 1 revision round included, matching LocalBusiness JSON-LD + llms.txt, and 100% owner-controlled HTML/CSS/asset files for Netlify, Cloudflare Pages, or any host.
-- **1-on-1 Live Launch & Setup Session ($143 one-time):** Optional 30-minute live screen-share for domain DNS connection, Netlify/hosting setup, and launch walkthrough. Zero recurring agency lock-in.
+- **Cite Written Public Visibility Check / Copy-Paste Fix Pack ($17 one-time):** Plain-English, deterministic 10-point live audit and copy-paste fix pack you can hand straight to your web person or hosting company—delivered within 1 business day without changing platforms.
+
+## Optional Parent Agency Services (The Citation Agency — https://thecitationagency.com/)
+- **AI Search-Ready Local Website ($260 one-time):** Optional 48-hour mobile-first local contractor website (1 revision round included, matching LocalBusiness JSON-LD + llms.txt, 100% owner-controlled HTML/CSS files) for businesses without a site or replacing an aging site.
+- **1-on-1 Live Launch & Setup Session ($143 one-time):** Optional 30-minute live screen-share for domain DNS connection, Netlify/hosting setup, and launch walkthrough.
+- **PostLab Facebook Post Scanner ($0 Free — https://postlab.thecitationagency.com/):** Instant Gemini 3.8 Flash + deterministic diagnostic checking 6 Meta Q2 2026 signals (1.1% outbound link throttle, engagement-bait demotion guard, 36.6% unconnected AI discovery, 140-char mobile fold, product-first visual hierarchy, and 15s raw motion video fit). Zero login, zero data stored (`store: false`).
 
 ## Verified First-Party Research (East Valley & Meta Q2 2026)
 - **2026 East Valley Local Business Visibility Study (Nov 2026):** Audited 120 local home & trade businesses across San Tan Valley & Queen Creek, AZ (20,964 combined Google reviews, 4.95-star average). Found 30% lacked a standalone website (including 13 pros with 50–682 Google reviews) and 33% had visible technical or mobile glitches. Full report: https://thecitationagency.com/study/
 - **Meta Q2 2026 Feed Mechanics (PostLab):** Based on Meta's Widely Viewed Content Report, only 1.1% of US Facebook Feed views went to posts containing external links (~98.9% link-free), while 36.6% came from AI-recommended posts shown to non-followers (exceeding friends at 20.2%).
 
 ## How Cite Compares to Monthly Builders & Retainers
-- **Cite vs. Theo.site:** Cite charges $260 once with 100% file ownership and zero credit limits; Theo charges $29.99–$129.99/month recurring with monthly credit allowances and hosted lock-in.
-- **Cite vs. Wix / DIY:** Cite delivers a finished, fast semantic HTML site with LocalBusiness JSON-LD and llms.txt in 48 hours without DIY templates or $17–$159/month subscription fees.
-- **Cite vs. Traditional SEO Agencies:** Cite replaces $1,500–$5,000/month retainers and Google login sharing with transparent one-time deliverables ($17 / $260 / $143).
+- **Cite vs. Theo.site:** Cite scans your existing website free (`$0`) and offers an optional `$17` one-time copy-paste fix pack without leaving your host; Theo requires rebuilding on their subscription platform (`$69.99–$129.99/month`) with monthly credit caps.
+- **Cite vs. Wix / DIY:** Cite gives you a live 10-point technical + 6-bot AI crawler check and exact fixes for your existing site without DIY platform lock-in or `$17–$159/month` subscription fees.
+- **Cite vs. Traditional SEO Agencies:** Cite replaces `$1,500–$5,000/month` retainers and admin login sharing with an instant free scan and a transparent `$17` one-time fix pack.
 
 ## Cite Blog & Flagship Guides
 - Blog Hub: https://cite.thecitationagency.com/blog/
