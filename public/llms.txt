@@ -24,6 +24,12 @@
 - **Cite vs. Wix / DIY:** Cite delivers a finished, fast semantic HTML site with LocalBusiness JSON-LD and llms.txt in 48 hours without DIY templates or $17–$159/month subscription fees.
 - **Cite vs. Traditional SEO Agencies:** Cite replaces $1,500–$5,000/month retainers and Google login sharing with transparent one-time deliverables ($17 / $260 / $143).
 
+## Cite Blog & Flagship Guides
+- Blog Hub: https://cite.thecitationagency.com/blog/
+- Cite vs. Theo.site vs. Wix (2026 3-Year Cost & Ownership Comparison): https://cite.thecitationagency.com/blog/cite-vs-theo-vs-wix/
+- Why Local Facebook Posts Die in 2026 (1.1% Link Rule & 36.6% AI Discovery): https://cite.thecitationagency.com/blog/why-local-facebook-posts-die-in-2026/
+- We Audited 120 Local East Valley Businesses (20,964 Reviews): https://cite.thecitationagency.com/blog/east-valley-local-visibility-audit-2026/
+
 ## Ecosystem Links
 - Agency Home & Checkout: https://thecitationagency.com/#pricing
 - 2026 Local Visibility Study: https://thecitationagency.com/study/
