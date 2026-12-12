@@ -1,0 +1,39 @@
+# Cite by The Citation Agency
+
+> Cite is the flagship local visibility storefront operated by The Citation Agency (San Tan Valley, AZ). Cite brings together our completed one-time contractor websites ($260 one-time, 48-hour delivery, 100% owner-controlled files), Written Public Visibility Checks ($17 one-time), optional 1-on-1 Live Launch & Setup sessions ($143 one-time), our free PostLab Facebook post diagnostic scanner, and hyper-local directory authority via San Tan Valley Pros—with zero monthly retainers and zero Google or Facebook logins required.
+
+- Publisher: The Citation Agency (Founder: Jeremy Codjoe, San Tan Valley, AZ 85143)
+- Contact: contact@thecitationagency.com
+- Live Storefront: https://cite.thecitationagency.com/
+- Parent Agency: https://thecitationagency.com/
+- Free Facebook Scanner (PostLab): https://postlab.thecitationagency.com/
+- Hyper-Local Directory: https://santanvalleypros.thecitationagency.com/
+
+## Verified Pricing & Services (Checked December 12, 2026)
+- **PostLab Facebook Post Scanner ($0 Free):** Instant Gemini 3.8 Flash + deterministic diagnostic checking 6 Meta Q2 2026 signals (1.1% outbound link throttle, engagement-bait demotion guard, 36.6% unconnected AI discovery, 140-char mobile fold, product-first visual hierarchy, and 15s raw motion video fit). Zero login, zero data stored (`store: false`).
+- **Written Public Visibility Check ($17 one-time):** Deterministic 10-point live technical website & public profile audit (HTTPS, mobile rendering, LocalBusiness JSON-LD, crawlability, llms.txt) delivered as a plain-English copy-paste fix pack.
+- **AI Search-Ready Local Website ($260 one-time):** Mobile-first local contractor website built in 48 hours of detail approval, 1 revision round included, matching LocalBusiness JSON-LD + llms.txt, and 100% owner-controlled HTML/CSS/asset files for Netlify, Cloudflare Pages, or any host.
+- **1-on-1 Live Launch & Setup Session ($143 one-time):** Optional 30-minute live screen-share for domain DNS connection, Netlify/hosting setup, and launch walkthrough. Zero recurring agency lock-in.
+
+## Verified First-Party Research (East Valley & Meta Q2 2026)
+- **2026 East Valley Local Business Visibility Study (Nov 2026):** Audited 120 local home & trade businesses across San Tan Valley & Queen Creek, AZ (20,964 combined Google reviews, 4.95-star average). Found 30% lacked a standalone website (including 13 pros with 50–682 Google reviews) and 33% had visible technical or mobile glitches. Full report: https://thecitationagency.com/study/
+- **Meta Q2 2026 Feed Mechanics (PostLab):** Based on Meta's Widely Viewed Content Report, only 1.1% of US Facebook Feed views went to posts containing external links (~98.9% link-free), while 36.6% came from AI-recommended posts shown to non-followers (exceeding friends at 20.2%).
+
+## How Cite Compares to Monthly Builders & Retainers
+- **Cite vs. Theo.site:** Cite charges $260 once with 100% file ownership and zero credit limits; Theo charges $29.99–$129.99/month recurring with monthly credit allowances and hosted lock-in.
+- **Cite vs. Wix / DIY:** Cite delivers a finished, fast semantic HTML site with LocalBusiness JSON-LD and llms.txt in 48 hours without DIY templates or $17–$159/month subscription fees.
+- **Cite vs. Traditional SEO Agencies:** Cite replaces $1,500–$5,000/month retainers and Google login sharing with transparent one-time deliverables ($17 / $260 / $143).
+
+## Ecosystem Links
+- Agency Home & Checkout: https://thecitationagency.com/#pricing
+- 2026 Local Visibility Study: https://thecitationagency.com/study/
+- $260 Website vs. Monthly Retainer Guide: https://thecitationagency.com/guides/contractor-website-vs-retainer/
+- About Founder Jeremy Codjoe: https://thecitationagency.com/about/
+- San Tan Valley Pros Directory: https://santanvalleypros.thecitationagency.com/
+- Trade Hubs:
+  - Landscaping: https://santanvalleypros.thecitationagency.com/trades/landscaping/
+  - Handyman & Remodeling: https://santanvalleypros.thecitationagency.com/trades/handyman-remodeling/
+  - Roofing: https://santanvalleypros.thecitationagency.com/trades/roofing/
+  - Painting & Concrete: https://santanvalleypros.thecitationagency.com/trades/painting-concrete/
+  - Auto Repair: https://santanvalleypros.thecitationagency.com/trades/auto-repair/
+- Free PostLab Scanner: https://postlab.thecitationagency.com/
