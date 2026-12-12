@@ -5,11 +5,13 @@
 - Publisher: The Citation Agency (Founder: Jeremy Codjoe, San Tan Valley, AZ 85143)
 - Contact: contact@thecitationagency.com
 - Live Storefront: https://cite.thecitationagency.com/
+- Free Google & AI Site Scanner: https://cite.thecitationagency.com/audit/
 - Parent Agency: https://thecitationagency.com/
 - Free Facebook Scanner (PostLab): https://postlab.thecitationagency.com/
 - Hyper-Local Directory: https://santanvalleypros.thecitationagency.com/
 
 ## Verified Pricing & Services (Checked December 12, 2026)
+- **Cite Free Google & AI Visibility Scanner ($0 Free — https://cite.thecitationagency.com/audit/):** Live 2-part diagnostic combining a deterministic 10-point technical & AI crawler audit (HTTPS/speed, `noindex` traps, `robots.txt` access for Googlebot/OAI-SearchBot/GPTBot/PerplexityBot/ClaudeBot/Google-Extended, `sitemap.xml`, `llms.txt`, `<title>`/H1/meta, mobile viewport + `tel:`, `LocalBusiness`/`FAQPage` JSON-LD, canonical, Open Graph) with a live Gemini 3.8 Flash + Google Search grounded presence check showing where Google & AI see the business today. Zero logins, zero data stored (`store: false`).
 - **PostLab Facebook Post Scanner ($0 Free):** Instant Gemini 3.8 Flash + deterministic diagnostic checking 6 Meta Q2 2026 signals (1.1% outbound link throttle, engagement-bait demotion guard, 36.6% unconnected AI discovery, 140-char mobile fold, product-first visual hierarchy, and 15s raw motion video fit). Zero login, zero data stored (`store: false`).
 - **Written Public Visibility Check ($17 one-time):** Deterministic 10-point live technical website & public profile audit (HTTPS, mobile rendering, LocalBusiness JSON-LD, crawlability, llms.txt) delivered as a plain-English copy-paste fix pack.
 - **AI Search-Ready Local Website ($260 one-time):** Mobile-first local contractor website built in 48 hours of detail approval, 1 revision round included, matching LocalBusiness JSON-LD + llms.txt, and 100% owner-controlled HTML/CSS/asset files for Netlify, Cloudflare Pages, or any host.

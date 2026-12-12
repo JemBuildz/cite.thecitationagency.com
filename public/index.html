@@ -82,6 +82,13 @@
           "itemListElement": [
             {
               "@type": "Offer",
+              "name": "Cite Free Google & AI Visibility Scanner",
+              "price": "0",
+              "priceCurrency": "USD",
+              "url": "https://cite.thecitationagency.com/audit/"
+            },
+            {
+              "@type": "Offer",
               "name": "PostLab Free Facebook Post Scanner",
               "price": "0",
               "priceCurrency": "USD",
@@ -407,6 +414,51 @@
       letter-spacing: -0.035em;
       margin: 0 0 28px;
       text-wrap: balance;
+    }
+    .hero-quick-scan {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid rgba(16, 42, 67, 0.16);
+      border-radius: 12px;
+      padding: 6px;
+      max-width: 600px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(16, 42, 67, 0.12);
+    }
+    .hero-quick-scan:focus-within {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(201, 107, 69, 0.28), 0 18px 40px rgba(16, 42, 67, 0.14);
+    }
+    .hero-quick-scan input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 12px 14px;
+      outline: none;
+    }
+    .hero-quick-scan input::placeholder {
+      color: #6b7a89;
+      font-weight: 500;
+    }
+    .hero-quick-scan .btn {
+      padding: 13px 20px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .hero-quick-scan {
+        flex-direction: column;
+      }
+      .hero-quick-scan .btn {
+        width: 100%;
+      }
     }
     .hero-actions {
       display: flex;
@@ -1066,7 +1118,7 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#how-it-works" class="nav-link">How Cite Works</a>
-        <a href="#visibility-check" class="nav-link">$17 Site Check</a>
+        <a href="/audit/" class="nav-link">Free Site Audit</a>
         <a href="#postlab" class="nav-link">PostLab Free</a>
         <a href="#compare" class="nav-link">Compare</a>
         <a href="#faq" class="nav-link">FAQ</a>
@@ -1088,9 +1140,14 @@
         <div>
           <h1 id="hero-heading">Your reputation is 5-star. But can Google and AI find you?</h1>
 
+          <form class="hero-quick-scan" action="/audit/" method="GET" aria-label="Free Google and AI Website Visibility Scanner">
+            <input type="text" name="url" inputmode="url" required placeholder="Enter your website (e.g. yourbusiness.com)" aria-label="Your website URL">
+            <button type="submit" class="btn btn-primary">Free Google &amp; AI Check →</button>
+          </form>
+
           <div class="hero-actions">
-            <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              Get Written Site Check — $17
+            <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              Get Written Fix Pack — $17
             </a>
             <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
               No Site Yet? Build One — $260
@@ -1181,8 +1238,11 @@
               </div>
             </li>
           </ol>
-          <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
-            Order Written Visibility Check — $17
+          <a href="/audit/" class="btn btn-primary btn-block" style="margin-bottom:10px;">
+            Run Free Live Site Check Now →
+          </a>
+          <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block">
+            Order Full Copy-Paste Fix Pack — $17
           </a>
           <p class="card-footnote">One-time Stripe checkout. Zero Google logins. Zero subscriptions.</p>
         </div>
@@ -1646,6 +1706,7 @@
 
         <p class="kicker">Live Services, Tools &amp; Research</p>
         <div class="home-map-services">
+          <a href="/audit/"><span>Free Google &amp; AI Site Scanner</span><span>→</span></a>
           <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer"><span>$260 AI Search-Ready Website</span><span>→</span></a>
           <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer"><span>$17 Written Visibility Check</span><span>→</span></a>
           <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer"><span>$143 Live Setup &amp; Walkthrough</span><span>→</span></a>
@@ -1665,14 +1726,14 @@
       <div class="container two-column is-centered">
         <div>
           <h2 id="final-cta-heading" class="home-title" style="margin-bottom:14px;">Still wondering why locals pick someone else?</h2>
-          <p class="lede">Run a free Facebook scan in 15 seconds or order a $17 written visibility check—zero retainers, zero logins.</p>
+          <p class="lede">Run a free Google &amp; AI site scan right now or grab a $17 written fix pack—zero retainers, zero logins.</p>
         </div>
         <div class="final-cta-actions">
-          <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">
-            Get $17 Check or $260 Site
+          <a href="/audit/" class="btn btn-yellow">
+            Run Free Site Scan →
           </a>
-          <a href="https://postlab.thecitationagency.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">
-            Try PostLab Free →
+          <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">
+            $17 Fix Pack or $260 Site
           </a>
         </div>
       </div>
@@ -1699,6 +1760,7 @@
         <div class="footer-col">
           <h4>Cite</h4>
           <ul>
+            <li><a href="/audit/">Free Site Audit</a></li>
             <li><a href="#how-it-works">How Cite Works</a></li>
             <li><a href="#visibility-check">$17 Visibility Check</a></li>
             <li><a href="#compare">Cite vs. Theo &amp; Wix</a></li>

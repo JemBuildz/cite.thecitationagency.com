@@ -1,0 +1,10 @@
+{
+  "name": "cite-thecitationagency",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cite by The Citation Agency — Owner-controlled local websites, free Google & AI Visibility Scanner, and editorial guides.",
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "santanvalley-pros": "file:../thecitationagency.com-santanvalley-pros"
+  }
+}
