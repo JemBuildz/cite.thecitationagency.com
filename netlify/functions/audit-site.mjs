@@ -785,9 +785,10 @@ async function runGroundedAiLookup(apiKey, tech, { businessName, cityTrade }) {
     const entity = tech.detectedEntity || {};
     const effectiveBiz = businessName || entity.name || tech.hostname;
     const effectiveLocation = cityTrade || entity.city || "";
-    const linkedSummary = (entity.linkedProfiles || [])
-      .map((p) => `${p.platform}: ${p.url}`)
-      .join("; ");
+    const linkedSummary = [
+      ...(entity.linkedProfiles || []).map((p) => `${p.platform}: ${p.url}`),
+      ...(entity.sameAs || []).map((u) => `JSON-LD sameAs: ${u}`),
+    ].join("; ");
 
     const prompt = [
       `Target Website: ${tech.finalUrl} (hostname: ${tech.hostname})`,
