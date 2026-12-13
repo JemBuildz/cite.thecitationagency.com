@@ -1,4 +1,4 @@
-/* Cite Blog & Editorial Guide System (Inspired by Theo.site Blog Architecture) */
+/* Cite Blog & Editorial Guide System — The Citation Agency */
 :root {
   --yellow: #c96b45;
   --yellow-soft: #df9576;
@@ -437,7 +437,7 @@ img, svg { max-width: 100%; display: block; }
   text-underline-offset: 3px;
 }
 
-/* Yellow Key Takeaways & Quick Answer Boxes */
+/* Desert Sand Key Takeaways & Quick Answer Boxes */
 .key-takeaways,
 .quick-answer {
   background: #f5e8dc;
