@@ -476,7 +476,7 @@
 
           <div class="ai-cols">
             <div class="ai-subbox">
-              <h3>Where You Show Up Today</h3>
+              <h3>Where You Show Up in Organic Web Search</h3>
               <ul id="ai-profiles" class="ai-list"></ul>
             </div>
             <div class="ai-subbox">
@@ -484,6 +484,9 @@
               <ul id="ai-blockers" class="ai-list"></ul>
             </div>
           </div>
+          <p style="margin:14px 0 0;font-size:12px;color:rgba(255,255,255,0.62);line-height:1.5;">
+            Note: Live search grounding inspects Google's organic web index &amp; third-party directories (Facebook, Yelp, BBB, Angi, Nextdoor). Google Maps / Google Business Profile cards are separate from web-only index checks—always verify your GBP business name and HTTPS website link match your site.
+          </p>
         </div>
 
         <!-- AI Crawler Gate Matrix -->
@@ -568,11 +571,15 @@
         document.getElementById('res-meta-line').textContent = `${data.hostname || ''} • HTTP ${data.httpStatus || 'ERR'} • ${data.responseMs || 0}ms`;
 
         const schemaList = data.snippetPreview?.schemaTypes || [];
+        const entityLabel = data.detectedEntity?.name
+          ? `${data.detectedEntity.name}${data.detectedEntity.city ? ` • ${data.detectedEntity.city}` : ''}`
+          : '';
         document.getElementById('res-pills').innerHTML = [
+          entityLabel ? `Entity: ${entityLabel}` : null,
           `Sitemap URLs: ${data.snippetPreview?.sitemapUrls ?? 0}`,
           `llms.txt: ${data.snippetPreview?.hasLlmsTxt ? 'Live ✓' : 'Missing'}`,
           `Schema: ${schemaList.length ? schemaList.slice(0, 3).join(', ') : 'None'}`
-        ].map((txt) => `<span class="meta-pill">${esc(txt)}</span>`).join('');
+        ].filter(Boolean).map((txt) => `<span class="meta-pill">${esc(txt)}</span>`).join('');
 
         document.getElementById('gs-url').textContent = data.finalUrl || data.input?.url || '';
         document.getElementById('gs-title').textContent = data.snippetPreview?.title || '';

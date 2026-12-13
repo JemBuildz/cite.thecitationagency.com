@@ -233,9 +233,66 @@ function parseRobotsForBots(robotsText) {
   return { matrix, sitemaps };
 }
 
-function extractSchemaTypes(html) {
+function isPlaceholderPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  const ten = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  if (ten.length !== 10) return true;
+  const exchange = ten.slice(3, 6);
+  const sub = ten.slice(6);
+  return exchange === "555" || exchange === "000" || ten === "1234567890" || /^(\d)\1{6}$/.test(ten.slice(3)) || (exchange === "123" && sub === "4567");
+}
+
+function guessBrandFromTitle(title) {
+  if (!title) return "";
+  const parts = title.split(/\s*[|—–]\s*|\s+-\s+/).map((s) => s.trim()).filter(Boolean);
+  if (parts.length <= 1) return title.trim().slice(0, 70);
+  const scored = parts.map((p, idx) => {
+    let score = 0;
+    if (p.length >= 3 && p.length <= 42) score += 3;
+    if (/\b(LLC|Inc|Co\.?|Services|Pros|Roofing|Plumbing|HVAC|Landscaping|Electric|Auto|Garage|Studio|Agency|Buildz|Construction|Remodel|Painting|Concrete)\b/i.test(p)) score += 3;
+    if (idx === parts.length - 1 || idx === 0) score += 1;
+    if (/^[A-Za-z\s]+,\s*[A-Z]{2}$/.test(p)) score -= 4;
+    if (/^\s*(Home|Welcome|Official Site)\s*$/i.test(p)) score -= 5;
+    if (p.split(/\s+/).length > 7) score -= 2;
+    return { p, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0]?.p || parts[0];
+}
+
+function extractLinkedProfiles(html) {
+  const found = new Map();
+  const platforms = [
+    { name: "Google Maps / GBP", re: /^https?:\/\/(?:www\.)?(?:g\.page\/|maps\.app\.goo\.gl\/|google\.com\/maps\/place\/)/i },
+    { name: "Facebook", re: /^https?:\/\/(?:www\.|m\.)?facebook\.com\/(?!sharer|share|tr\b|plugins|dialog)[a-z0-9._-]{2,}/i },
+    { name: "Instagram", re: /^https?:\/\/(?:www\.)?instagram\.com\/(?!p\/|explore)[a-z0-9._]{2,}/i },
+    { name: "Yelp", re: /^https?:\/\/(?:www\.)?yelp\.com\/biz\/[a-z0-9-]+/i },
+    { name: "BBB", re: /^https?:\/\/(?:www\.)?bbb\.org\/us\/[^\s"'<>]+/i },
+    { name: "LinkedIn", re: /^https?:\/\/(?:www\.)?linkedin\.com\/(?:company|in)\/[a-z0-9_-]+/i },
+    { name: "Nextdoor", re: /^https?:\/\/(?:www\.)?nextdoor\.com\/pages\/[^\s"'<>]+/i },
+    { name: "Angi", re: /^https?:\/\/(?:www\.)?angi\.com\/companylist\/[^\s"'<>]+/i },
+    { name: "Clutch", re: /^https?:\/\/(?:www\.)?clutch\.co\/profile\/[^\s"'<>]+/i },
+    { name: "GitHub", re: /^https?:\/\/(?:www\.)?github\.com\/[a-z0-9_-]+/i },
+  ];
+  for (const m of html.matchAll(/href\s*=\s*["'](https?:\/\/[^"'\s<>]+)["']/gi)) {
+    const url = m[1].trim();
+    for (const p of platforms) {
+      if (!found.has(p.name) && p.re.test(url)) {
+        found.set(p.name, { platform: p.name, url });
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+function extractSchemaAndEntity(html, title, ogSiteName) {
   const types = new Set();
+  const sameAs = new Set();
   const matches = [...html.matchAll(/<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+
+  let entityName = "";
+  let entityCity = "";
+  let entityPhone = "";
 
   function walk(node) {
     if (!node || typeof node !== "object") return;
@@ -243,12 +300,33 @@ function extractSchemaTypes(html) {
       node.forEach(walk);
       return;
     }
-    if (node["@type"]) {
-      const arr = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
-      arr.forEach((t) => {
-        if (typeof t === "string" && t.trim()) types.add(t.trim());
-      });
+    const rawTypes = node["@type"]
+      ? (Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]]).filter((t) => typeof t === "string" && t.trim())
+      : [];
+    rawTypes.forEach((t) => types.add(t.trim()));
+
+    const isBizNode = rawTypes.some((t) => LOCAL_SCHEMA_TYPES.has(t.toLowerCase()));
+    if (isBizNode) {
+      if (!entityName && typeof node.name === "string" && node.name.trim().length >= 2) {
+        entityName = decodeHtmlEntities(node.name).slice(0, 80);
+      }
+      if (!entityPhone && typeof node.telephone === "string" && !isPlaceholderPhone(node.telephone)) {
+        entityPhone = node.telephone.trim().slice(0, 30);
+      }
+      if (node.sameAs) {
+        const arr = Array.isArray(node.sameAs) ? node.sameAs : [node.sameAs];
+        arr.forEach((u) => {
+          if (typeof u === "string" && /^https?:\/\//i.test(u.trim())) sameAs.add(u.trim());
+        });
+      }
     }
+
+    if (!entityCity && node.address && typeof node.address === "object") {
+      const loc = typeof node.address.addressLocality === "string" ? node.address.addressLocality.trim() : "";
+      const reg = typeof node.address.addressRegion === "string" ? node.address.addressRegion.trim() : "";
+      if (loc) entityCity = reg ? `${loc}, ${reg}` : loc;
+    }
+
     if (node["@graph"]) walk(node["@graph"]);
     for (const val of Object.values(node)) {
       if (val && typeof val === "object") walk(val);
@@ -265,7 +343,40 @@ function extractSchemaTypes(html) {
       // Ignore malformed JSON-LD block
     }
   }
-  return { blocks: validBlocks, types: [...types] };
+
+  if (!entityName && ogSiteName) entityName = ogSiteName.slice(0, 80);
+  if (!entityName && title) entityName = guessBrandFromTitle(title);
+
+  const visibleHtml = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "");
+  if (!entityPhone) {
+    for (const pm of visibleHtml.matchAll(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}/g)) {
+      if (!isPlaceholderPhone(pm[0])) {
+        entityPhone = pm[0].trim();
+        break;
+      }
+    }
+  }
+
+  if (!entityCity) {
+    const cityMatch = `${title} ${visibleHtml.slice(0, 4000)}`.match(
+      /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}),\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/
+    );
+    if (cityMatch) entityCity = `${cityMatch[1]}, ${cityMatch[2]}`;
+  }
+
+  const linkedProfiles = extractLinkedProfiles(html);
+
+  return {
+    blocks: validBlocks,
+    types: [...types],
+    entity: {
+      name: entityName,
+      city: entityCity,
+      phone: entityPhone,
+      sameAs: [...sameAs].slice(0, 8),
+      linkedProfiles: linkedProfiles.slice(0, 8),
+    },
+  };
 }
 
 async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade = "" }) {
@@ -291,14 +402,35 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
         sitemaps: [],
       };
 
-  // If /sitemap.xml wasn't found directly but robots.txt lists a custom sitemap, check it too
+  // If /sitemap.xml wasn't found directly, check robots.txt custom sitemaps + common WordPress/Yoast paths
   let sitemapRes = defaultSitemapRes;
-  if (!sitemapRes.ok && robotsSitemaps.length > 0) {
+  let sitemapPathUsed = "/sitemap.xml";
+  const isXmlSitemap = (res) => res && res.ok && /<(?:urlset|sitemapindex)\b/i.test(res.text);
+
+  if (!isXmlSitemap(sitemapRes) && robotsSitemaps.length > 0) {
     const candidate = normalizeUrl(robotsSitemaps[0]);
-    if (candidate) sitemapRes = await safeFetch(candidate.href, 4000, 200000);
+    if (candidate) {
+      const customRes = await safeFetch(candidate.href, 4000, 200000);
+      if (isXmlSitemap(customRes)) {
+        sitemapRes = customRes;
+        sitemapPathUsed = candidate.pathname || candidate.href;
+      }
+    }
   }
-  const sitemapOk =
-    sitemapRes.ok && /<(?:urlset|sitemapindex)\b/i.test(sitemapRes.text);
+  if (!isXmlSitemap(sitemapRes)) {
+    const [idxRes, wpRes] = await Promise.all([
+      safeFetch(`${effectiveOrigin}/sitemap_index.xml`, 3500, 200000),
+      safeFetch(`${effectiveOrigin}/wp-sitemap.xml`, 3500, 200000),
+    ]);
+    if (isXmlSitemap(idxRes)) {
+      sitemapRes = idxRes;
+      sitemapPathUsed = "/sitemap_index.xml";
+    } else if (isXmlSitemap(wpRes)) {
+      sitemapRes = wpRes;
+      sitemapPathUsed = "/wp-sitemap.xml";
+    }
+  }
+  const sitemapOk = isXmlSitemap(sitemapRes);
   const sitemapUrls = sitemapOk
     ? (sitemapRes.text.match(/<loc>/gi) || []).length
     : 0;
@@ -318,6 +450,7 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   const ogTitle = getMetaContent(html, "property", "og:title");
   const ogDesc = getMetaContent(html, "property", "og:description");
   const ogImage = getMetaContent(html, "property", "og:image");
+  const ogSiteName = getMetaContent(html, "property", "og:site_name");
   const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
   const h1 = h1Match ? decodeHtmlEntities(h1Match[1].replace(/<[^>]+>/g, " ")) : "";
   const canonicalMatch =
@@ -330,7 +463,7 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   const hasNoindex =
     /\bnoindex\b/i.test(robotsMeta) || /\bnoindex\b/i.test(pageRes.xRobotsTag);
 
-  const schema = extractSchemaTypes(html);
+  const schema = extractSchemaAndEntity(html, title, ogSiteName);
   const hasLocalSchema = schema.types.some((t) => LOCAL_SCHEMA_TYPES.has(t.toLowerCase()));
   const hasFaqSchema = schema.types.some((t) => t.toLowerCase() === "faqpage");
   const blockedBots = crawlerMatrix.filter((b) => !b.allowed);
@@ -416,8 +549,8 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     maxPoints: 8,
     status: sitemapOk ? "pass" : "fail",
     detail: sitemapOk
-      ? `Valid XML sitemap detected with ${sitemapUrls} URL${sitemapUrls === 1 ? "" : "s"}.`
-      : "No valid /sitemap.xml detected—Google & Bing discover service pages slower without one.",
+      ? `Valid XML sitemap detected at ${sitemapPathUsed} with ${sitemapUrls} URL${sitemapUrls === 1 ? "" : "s"}.`
+      : "No valid /sitemap.xml, /sitemap_index.xml, or /wp-sitemap.xml detected—Google & Bing discover service pages slower without one.",
   });
 
   // 5. llms.txt AI Agent Discovery (10 pts)
@@ -542,6 +675,7 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     finalUrl: pageRes.finalUrl,
     hostname: new URL(pageRes.finalUrl || targetUrl.href).hostname,
     technicalScore,
+    detectedEntity: schema.entity,
     snippetPreview: {
       title: title || "(Missing <title> tag)",
       description: metaDesc || "(Missing meta description — Google will guess snippet text from page body.)",
@@ -586,14 +720,16 @@ const AI_VISIBILITY_SCHEMA = {
 };
 
 const AI_GROUNDING_PROMPT = `You are Cite, a forensic local Google & AI Search visibility auditor built by The Citation Agency (San Tan Valley, AZ).
-Use live Google Search grounding to check where the user's business and website actually appear right now.
+Use live Google Search grounding to check where the user's business and website actually appear in organic web search right now.
 
-Strict honesty rules:
-- ONLY list profilesFound and URLs that actually appeared in your live Google Search grounding results (or the user's own audited URL if indexed). NEVER invent or guess URLs, review counts, or rankings.
-- If the website did not appear in search results, say so plainly (websiteFoundInSearch: "no" or "partial").
-- Never promise guaranteed #1 Google rankings or guaranteed ChatGPT recommendations.
-- Plain, practical English for a small business owner. Zero AI clichés ("elevate", "unlock", "game-changer", "seamless").
-- Return exactly 3 specific, high-impact items in topBlockers combining what you observed in live Google Search + the deterministic 10-point technical audit results provided.`;
+STRICT ACCURACY & ANTI-FALSE-NEGATIVE RULES (CRITICAL):
+1. ALWAYS search using the real business name + city/state (and phone if provided) in addition to site:<hostname> — NEVER judge a business solely by searching its raw domain name string!
+2. Google Web Search grounding reads ORGANIC WEB PAGES and third-party web directories (Yelp, Facebook, BBB, Angi, Nextdoor, MapQuest, local directories) — it does NOT directly inspect the Google Maps / Google Business Profile Local Pack sidebar card.
+3. THEREFORE, NEVER claim a business "has no Google Business Profile", "is missing a GBP", or "is absent from Google Maps." A business very often has an active Google Business Profile even when no google.com/maps URL appears in organic web snippets.
+4. If organic web search surfaces the business's own website but does not surface strong third-party directory pages (Yelp, Facebook, BBB, Angi, Nextdoor, local directories), state that accurately—e.g. "Organic web results surfaced your website, but major third-party directories (Yelp, Facebook, BBB, Angi) did not rank prominently for your brand name—verify your Google Business Profile and local directory listings all use the exact same business name and HTTPS website URL."
+5. ONLY list URLs in profilesFound that actually appeared in your live Google Search grounding results OR were explicitly detected on the audited website's own HTML/sameAs (label those clearly as "Linked on Website"). NEVER invent or guess URLs, review counts, or star ratings.
+6. Ground at least 2 of the 3 topBlockers in the 100% verified deterministic technical findings from Part 1 (whenever technical gaps exist) so every blocker is indisputable and verifiable on the spot.
+7. Never promise guaranteed #1 Google rankings or guaranteed ChatGPT recommendations. Plain, practical English for a small business owner. Zero AI clichés ("elevate", "unlock", "game-changer", "seamless").`;
 
 function buildFallbackAiPresence(tech, { businessName, cityTrade }) {
   const failing = tech.checks
@@ -646,17 +782,30 @@ async function runGroundedAiLookup(apiKey, tech, { businessName, cityTrade }) {
       .map((c) => `- ${c.name} (${c.points}/${c.maxPoints}): ${c.detail}`)
       .join("\n");
 
+    const entity = tech.detectedEntity || {};
+    const effectiveBiz = businessName || entity.name || tech.hostname;
+    const effectiveLocation = cityTrade || entity.city || "";
+    const linkedSummary = (entity.linkedProfiles || [])
+      .map((p) => `${p.platform}: ${p.url}`)
+      .join("; ");
+
     const prompt = [
       `Target Website: ${tech.finalUrl} (hostname: ${tech.hostname})`,
-      businessName ? `Business Name: ${businessName}` : "",
-      cityTrade ? `City & Trade: ${cityTrade}` : "",
+      `Effective Business Name: ${effectiveBiz}${businessName ? " (user-entered)" : " (auto-detected from site HTML/JSON-LD)"}`,
+      effectiveLocation ? `Effective City / Trade: ${effectiveLocation}` : "",
+      entity.phone ? `Auto-Detected Business Phone: ${entity.phone}` : "",
+      linkedSummary ? `External Profiles Already Linked on Website HTML: ${linkedSummary}` : "",
       `Deterministic 10-Point Score: ${tech.technicalScore}/100`,
       `Detected Title: ${tech.snippetPreview.title}`,
       `Detected H1: ${tech.snippetPreview.h1}`,
       `Detected JSON-LD Types: ${tech.snippetPreview.schemaTypes.join(", ") || "None"}`,
       `Has llms.txt: ${tech.snippetPreview.hasLlmsTxt ? "Yes" : "No"}`,
-      failingSummary ? `Technical Gaps Found:\n${failingSummary}` : "All 10 technical checks passed.",
-      `Search live Google results for "${businessName || tech.hostname}" ${cityTrade ? `and "${cityTrade}"` : ""} plus site:${tech.hostname} to check whether the website appears in search, which third-party profiles show up (Facebook, Yelp, Google Maps/Business, BBB, Angi, local directories), and return the 3 highest-impact blockers in strict JSON matching the schema.`,
+      failingSummary ? `Verified Technical Gaps Found in Part 1:\n${failingSummary}` : "All 10 technical checks passed.",
+      `Run live Google web searches for:`,
+      `1) "${effectiveBiz}" ${effectiveLocation ? `"${effectiveLocation}"` : ""}`,
+      entity.phone ? `2) "${entity.phone}" "${effectiveBiz}"` : "",
+      `3) site:${tech.hostname}`,
+      `Check whether the website is indexed in organic search, list any verified third-party web profiles that surface (Facebook, Yelp, BBB, Angi, Nextdoor, Clutch, local directories—plus any profiles linked on the site HTML), NEVER claim Google Business Profile / Google Maps is missing from web-only results, and return 3 strictly accurate, high-impact topBlockers (prioritizing verified Part 1 technical gaps first).`,
     ]
       .filter(Boolean)
       .join("\n");
