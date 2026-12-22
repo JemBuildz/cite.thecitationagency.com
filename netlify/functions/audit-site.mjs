@@ -4,13 +4,18 @@ const USER_AGENT =
   "Mozilla/5.0 (compatible; CiteVisibilityBot/1.0; +https://cite.thecitationagency.com/audit/)";
 
 const AI_CRAWLERS = [
-  { id: "Googlebot", label: "Google Search / AI Overviews" },
-  { id: "OAI-SearchBot", label: "ChatGPT Search" },
-  { id: "GPTBot", label: "OpenAI / GPTBot" },
-  { id: "PerplexityBot", label: "Perplexity AI" },
-  { id: "ClaudeBot", label: "Claude / Anthropic" },
-  { id: "Google-Extended", label: "Google Gemini" },
+  { id: "Googlebot", label: "Google Search / AI Overviews", role: "search" },
+  { id: "Bingbot", label: "Bing / Copilot Search", role: "search" },
+  { id: "OAI-SearchBot", label: "ChatGPT Search (Citations)", role: "search" },
+  { id: "PerplexityBot", label: "Perplexity AI Search", role: "search" },
+  { id: "Claude-SearchBot", label: "Claude Search (Citations)", role: "search" },
+  { id: "GPTBot", label: "OpenAI Model Training", role: "training" },
+  { id: "ClaudeBot", label: "Anthropic Model Training", role: "training" },
+  { id: "Google-Extended", label: "Google Gemini Training", role: "training" },
 ];
+
+const CHALLENGE_TITLE_RE =
+  /^(?:just a moment\.{0,3}|attention required!?\s*(?:\|\s*cloudflare)?|checking your browser.*|verify you are human.*|human verification|bot verification|ddos[- ]guard|one more step|access denied|request blocked)$/i;
 
 const LOCAL_SCHEMA_TYPES = new Set([
   "localbusiness",
@@ -129,6 +134,8 @@ async function safeFetch(url, timeoutMs = 7000, maxBytes = 450000) {
       ms: Date.now() - t0,
       contentType: res.headers.get("content-type") || "",
       xRobotsTag: res.headers.get("x-robots-tag") || "",
+      cfMitigated: res.headers.get("cf-mitigated") || "",
+      server: res.headers.get("server") || "",
       text,
     };
   } catch (err) {
@@ -139,12 +146,65 @@ async function safeFetch(url, timeoutMs = 7000, maxBytes = 450000) {
       ms: Date.now() - t0,
       contentType: "",
       xRobotsTag: "",
+      cfMitigated: "",
+      server: "",
       text: "",
       error: err?.name === "AbortError" ? "Request timed out" : err?.message || "Fetch failed",
     };
   } finally {
     clearTimeout(timer);
   }
+}
+
+function detectBotChallenge(res) {
+  if (!res) return { detected: false, provider: "", httpStatus: 0, message: "" };
+  const headSample = String(res.text || "").slice(0, 12000);
+  const titleMatch = headSample.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = titleMatch ? decodeHtmlEntities(titleMatch[1]) : "";
+  const cfMitigated = /challenge/i.test(res.cfMitigated || "");
+  const hasCfMarkers =
+    /cdn-cgi\/challenge-platform|__cf_chl_|cf-browser-verification|challenges\.cloudflare\.com\/turnstile|_cf_chl_opt/i.test(
+      headSample
+    );
+  const hasOtherWafMarkers =
+    /datadome\.co|perimeterx|px-captcha|incapsula|imperva|sucuri_cloudproxy|aws-waf-captcha|awswaf|akamai.*bot|captcha-delivery/i.test(
+      headSample
+    );
+  const hasChallengeTitle = CHALLENGE_TITLE_RE.test(title);
+  const challengeStatus = res.status === 403 || res.status === 429 || res.status === 503;
+
+  const detected =
+    cfMitigated ||
+    (hasChallengeTitle && (challengeStatus || hasCfMarkers || hasOtherWafMarkers)) ||
+    (challengeStatus && (hasCfMarkers || hasOtherWafMarkers));
+
+  if (!detected) {
+    return { detected: false, provider: "", httpStatus: res.status || 0, message: "" };
+  }
+
+  let provider = "Edge WAF / Bot Protection";
+  if (cfMitigated || hasCfMarkers || /cloudflare/i.test(res.server || "")) {
+    provider = "Cloudflare";
+  } else if (/sucuri/i.test(headSample + (res.server || ""))) {
+    provider = "Sucuri WAF";
+  } else if (/datadome/i.test(headSample)) {
+    provider = "DataDome";
+  } else if (/aws|awswaf/i.test(headSample)) {
+    provider = "AWS WAF";
+  } else if (/imperva|incapsula/i.test(headSample)) {
+    provider = "Imperva / Incapsula";
+  } else if (/akamai/i.test(headSample + (res.server || ""))) {
+    provider = "Akamai Bot Manager";
+  }
+
+  return {
+    detected: true,
+    provider,
+    httpStatus: res.status || 0,
+    message: `${provider} returned an automated bot-verification challenge (HTTP ${res.status || "blocked"}${
+      title ? `, "${title}"` : ""
+    }) before serving live HTML. Even when robots.txt allows search bots, strict CDN/WAF bot-challenge rules can block AI search indexers (OAI-SearchBot, PerplexityBot, Claude-SearchBot) and automated audit tools from reading your title, headings, schema, and contact details.`,
+  };
 }
 
 function decodeHtmlEntities(str) {
@@ -227,6 +287,7 @@ function parseRobotsForBots(robotsText) {
   const matrix = AI_CRAWLERS.map((bot) => ({
     bot: bot.id,
     label: bot.label,
+    role: bot.role,
     allowed: !isRootBlocked(bot.id),
   }));
 
@@ -382,6 +443,7 @@ function extractSchemaAndEntity(html, title, ogSiteName) {
 async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade = "" }) {
   const origin = targetUrl.origin;
   const pageRes = await safeFetch(targetUrl.href, 7500, 450000);
+  const botChallenge = detectBotChallenge(pageRes);
 
   let effectiveOrigin = origin;
   try {
@@ -394,18 +456,20 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     safeFetch(`${effectiveOrigin}/llms.txt`, 4000, 100000),
   ]);
 
-  const robotsOk = robotsRes.ok && !/text\/html/i.test(robotsRes.contentType);
+  const robotsChallenged = detectBotChallenge(robotsRes).detected;
+  const robotsOk = robotsRes.ok && !robotsChallenged && !/text\/html/i.test(robotsRes.contentType);
   const { matrix: crawlerMatrix, sitemaps: robotsSitemaps } = robotsOk
     ? parseRobotsForBots(robotsRes.text)
     : {
-        matrix: AI_CRAWLERS.map((b) => ({ bot: b.id, label: b.label, allowed: true })),
+        matrix: AI_CRAWLERS.map((b) => ({ bot: b.id, label: b.label, role: b.role, allowed: true })),
         sitemaps: [],
       };
 
   // If /sitemap.xml wasn't found directly, check robots.txt custom sitemaps + common WordPress/Yoast paths
   let sitemapRes = defaultSitemapRes;
   let sitemapPathUsed = "/sitemap.xml";
-  const isXmlSitemap = (res) => res && res.ok && /<(?:urlset|sitemapindex)\b/i.test(res.text);
+  const isXmlSitemap = (res) =>
+    res && res.ok && !detectBotChallenge(res).detected && /<(?:urlset|sitemapindex)\b/i.test(res.text);
 
   if (!isXmlSitemap(sitemapRes) && robotsSitemaps.length > 0) {
     const candidate = normalizeUrl(robotsSitemaps[0]);
@@ -435,12 +499,15 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     ? (sitemapRes.text.match(/<loc>/gi) || []).length
     : 0;
 
+  const llmsChallenged = detectBotChallenge(llmsRes).detected;
   const llmsOk =
     llmsRes.ok &&
+    !llmsChallenged &&
     !/<html\b|<!doctype\s+html/i.test(llmsRes.text.slice(0, 400)) &&
     llmsRes.text.trim().length >= 40;
 
-  const html = pageRes.text || "";
+  // Never parse bot-challenge interstitial HTML as the business's real page content
+  const html = botChallenge.detected ? "" : pageRes.text || "";
   const isHttps = /^https:\/\//i.test(pageRes.finalUrl);
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? decodeHtmlEntities(titleMatch[1]) : "";
@@ -461,12 +528,33 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   const hasTelLink = /href\s*=\s*["']tel:/i.test(html);
   const hasVisiblePhone = /\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}/.test(html.replace(/<script[\s\S]*?<\/script>/gi, ""));
   const hasNoindex =
-    /\bnoindex\b/i.test(robotsMeta) || /\bnoindex\b/i.test(pageRes.xRobotsTag);
+    !botChallenge.detected &&
+    (/\bnoindex\b/i.test(robotsMeta) || /\bnoindex\b/i.test(pageRes.xRobotsTag));
 
-  const schema = extractSchemaAndEntity(html, title, ogSiteName);
+  const schema = botChallenge.detected
+    ? {
+        blocks: 0,
+        types: [],
+        entity: {
+          name: businessName || "",
+          city: cityTrade || "",
+          phone: "",
+          sameAs: [],
+          linkedProfiles: [],
+          source: businessName ? "user_input" : "blocked_by_waf",
+        },
+      }
+    : (() => {
+        const extracted = extractSchemaAndEntity(html, title, ogSiteName);
+        return {
+          ...extracted,
+          entity: { ...extracted.entity, source: extracted.entity.name ? "html" : "none" },
+        };
+      })();
   const hasLocalSchema = schema.types.some((t) => LOCAL_SCHEMA_TYPES.has(t.toLowerCase()));
   const hasFaqSchema = schema.types.some((t) => t.toLowerCase() === "faqpage");
-  const blockedBots = crawlerMatrix.filter((b) => !b.allowed);
+  const blockedSearchBots = crawlerMatrix.filter((b) => !b.allowed && b.role === "search");
+  const blockedTrainingBots = crawlerMatrix.filter((b) => !b.allowed && b.role === "training");
 
   // Local keyword relevance check (if user gave city/trade)
   const searchTokens = `${cityTrade} ${businessName}`
@@ -482,14 +570,16 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   // 1. Live HTTPS & Response Speed (12 pts)
   let c1Pts = 0;
   let c1Status = "fail";
-  let c1Detail = pageRes.error
-    ? `Could not load site (${pageRes.error}).`
-    : `Returned HTTP ${pageRes.status} in ${pageRes.ms}ms.`;
-  if (pageRes.ok && isHttps) {
+  let c1Detail = botChallenge.detected
+    ? `${botChallenge.provider} intercepted live crawl with an HTTP ${pageRes.status} bot challenge in ${pageRes.ms}ms.`
+    : pageRes.error
+      ? `Could not load site (${pageRes.error}).`
+      : `Returned HTTP ${pageRes.status} in ${pageRes.ms}ms.`;
+  if (!botChallenge.detected && pageRes.ok && isHttps) {
     c1Pts = pageRes.ms <= 2200 ? 12 : 9;
     c1Status = pageRes.ms <= 2200 ? "pass" : "warn";
     c1Detail = `HTTPS 200 OK in ${pageRes.ms}ms (${pageRes.finalUrl}).`;
-  } else if (pageRes.ok && !isHttps) {
+  } else if (!botChallenge.detected && pageRes.ok && !isHttps) {
     c1Pts = 5;
     c1Status = "warn";
     c1Detail = `Loaded over insecure HTTP (${pageRes.finalUrl})—Google & browsers flag non-HTTPS sites.`;
@@ -504,33 +594,45 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   });
 
   // 2. Crawlability & noindex Trap (10 pts)
-  const c2Ok = pageRes.ok && !hasNoindex;
+  const c2Ok = !botChallenge.detected && pageRes.ok && !hasNoindex;
   checks.push({
     id: "crawl",
     name: "Indexability & No-Index Trap Check",
     points: c2Ok ? 10 : 0,
     maxPoints: 10,
     status: c2Ok ? "pass" : "fail",
-    detail: !pageRes.ok
-      ? "Page did not return HTTP 200 for crawlers."
-      : hasNoindex
-        ? `Blocked by noindex directive (${robotsMeta || pageRes.xRobotsTag})—Google & AI search cannot index this page.`
-        : "Cleanly indexable—no noindex trap found in HTML meta or HTTP headers.",
+    detail: botChallenge.detected
+      ? `Blocked by ${botChallenge.provider} bot-verification challenge (HTTP ${pageRes.status})—verify your CDN/WAF allows verified Googlebot, OAI-SearchBot, PerplexityBot, and Claude-SearchBot past challenges.`
+      : !pageRes.ok
+        ? "Page did not return HTTP 200 for crawlers."
+        : hasNoindex
+          ? `Blocked by noindex directive (${robotsMeta || pageRes.xRobotsTag})—Google & AI search cannot index this page.`
+          : "Cleanly indexable—no noindex trap found in HTML meta or HTTP headers.",
   });
 
   // 3. robots.txt & AI Crawler Access (12 pts)
   let c3Pts = 12;
   let c3Status = "pass";
   let c3Detail = robotsOk
-    ? "robots.txt found and all 6 major Google & AI crawlers are allowed."
-    : "No robots.txt found (crawlers default to allowed, though explicit AI allow rules + Sitemap line help).";
+    ? "robots.txt found and all 8 major Google & AI search/training crawlers are allowed."
+    : robotsChallenged
+      ? `${botChallenge.provider || "Edge WAF"} challenged /robots.txt—crawlers may not be able to read crawl rules.`
+      : "No robots.txt found (crawlers default to allowed, though explicit AI search allow rules + Sitemap line help).";
   if (!robotsOk) {
-    c3Pts = 8;
+    c3Pts = robotsChallenged ? 4 : 8;
     c3Status = "warn";
-  } else if (blockedBots.length > 0) {
-    c3Pts = Math.max(0, 12 - blockedBots.length * 4);
-    c3Status = blockedBots.some((b) => b.bot === "Googlebot") ? "fail" : "warn";
-    c3Detail = `robots.txt blocks ${blockedBots.map((b) => b.bot).join(", ")}—limiting AI search citations.`;
+  } else if (blockedSearchBots.length > 0) {
+    const googleBlocked = blockedSearchBots.some((b) => b.bot === "Googlebot");
+    c3Pts = Math.max(0, 12 - (googleBlocked ? 8 : 0) - blockedSearchBots.filter((b) => b.bot !== "Googlebot").length * 3);
+    c3Status = googleBlocked ? "fail" : "warn";
+    c3Detail = `robots.txt blocks search/citation crawlers (${blockedSearchBots.map((b) => b.bot).join(", ")})—directly limiting Google & AI search citations.`;
+  } else if (blockedTrainingBots.length > 0) {
+    c3Detail = `All search & AI citation crawlers are open; training-only bots (${blockedTrainingBots.map((b) => b.bot).join(", ")}) are opted out via robots.txt.`;
+  }
+  if (botChallenge.detected && robotsOk) {
+    c3Pts = Math.min(c3Pts, 6);
+    c3Status = "warn";
+    c3Detail = `robots.txt permits search bots, BUT ${botChallenge.provider} challenged the live homepage (HTTP ${pageRes.status})—check edge WAF / Bot Fight Mode settings so OAI-SearchBot, PerplexityBot, and Claude-SearchBot aren't blocked upstream.`;
   }
   checks.push({
     id: "robots",
@@ -547,10 +649,12 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     name: "XML Sitemap Discovery",
     points: sitemapOk ? 8 : 0,
     maxPoints: 8,
-    status: sitemapOk ? "pass" : "fail",
+    status: sitemapOk ? "pass" : botChallenge.detected ? "warn" : "fail",
     detail: sitemapOk
       ? `Valid XML sitemap detected at ${sitemapPathUsed} with ${sitemapUrls} URL${sitemapUrls === 1 ? "" : "s"}.`
-      : "No valid /sitemap.xml, /sitemap_index.xml, or /wp-sitemap.xml detected—Google & Bing discover service pages slower without one.",
+      : botChallenge.detected
+        ? `No accessible XML sitemap detected (may be missing or blocked behind ${botChallenge.provider} bot protection).`
+        : "No valid /sitemap.xml, /sitemap_index.xml, or /wp-sitemap.xml detected—Google & Bing discover service pages slower without one.",
   });
 
   // 5. llms.txt AI Agent Discovery (10 pts)
@@ -562,15 +666,20 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     status: llmsOk ? "pass" : "warn",
     detail: llmsOk
       ? `Live /llms.txt detected (${llmsRes.text.trim().length.toLocaleString()} chars)—ChatGPT, Claude & Perplexity can read your exact facts.`
-      : "No /llms.txt file found. Adding one gives AI engines a clean summary of your services, pricing, and service area.",
+      : llmsChallenged
+        ? `/llms.txt could not be verified behind ${botChallenge.provider || "Edge WAF"} bot protection.`
+        : "No /llms.txt file found. Adding one gives AI engines a clean summary of your services, pricing, and service area.",
   });
 
   // 6. Title, Meta Description & H1 Clarity (12 pts)
+  const wafSkipNote = `Skipped — live homepage HTML was unreadable behind ${botChallenge.provider} bot challenge (HTTP ${pageRes.status}).`;
   let c6Pts = 0;
-  if (title.length >= 15) c6Pts += 4;
-  if (metaDesc.length >= 50) c6Pts += 4;
-  if (h1.length >= 8) c6Pts += 4;
-  const c6Status = c6Pts >= 10 ? "pass" : c6Pts >= 6 ? "warn" : "fail";
+  if (!botChallenge.detected) {
+    if (title.length >= 15) c6Pts += 4;
+    if (metaDesc.length >= 50) c6Pts += 4;
+    if (h1.length >= 8) c6Pts += 4;
+  }
+  const c6Status = botChallenge.detected ? "warn" : c6Pts >= 10 ? "pass" : c6Pts >= 6 ? "warn" : "fail";
   const missingBits = [
     !title ? "missing <title>" : "",
     !metaDesc ? "missing meta description" : "",
@@ -582,8 +691,9 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
     points: c6Pts,
     maxPoints: 12,
     status: c6Status,
-    detail:
-      missingBits.length > 0
+    detail: botChallenge.detected
+      ? wafSkipNote
+      : missingBits.length > 0
         ? `Gaps found: ${missingBits.join(", ")}.`
         : `Title (${title.length} chars), meta description (${metaDesc.length} chars), and H1 all present${
             searchTokens.length > 0
@@ -596,17 +706,20 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
 
   // 7. Mobile Viewport & Click-to-Call Phone (10 pts)
   let c7Pts = 0;
-  if (viewportMeta) c7Pts += 5;
-  if (hasTelLink) c7Pts += 5;
-  else if (hasVisiblePhone) c7Pts += 2;
+  if (!botChallenge.detected) {
+    if (viewportMeta) c7Pts += 5;
+    if (hasTelLink) c7Pts += 5;
+    else if (hasVisiblePhone) c7Pts += 2;
+  }
   checks.push({
     id: "mobile",
     name: "Mobile Viewport & Click-to-Call Readiness",
     points: c7Pts,
     maxPoints: 10,
-    status: c7Pts >= 9 ? "pass" : c7Pts >= 5 ? "warn" : "fail",
-    detail:
-      viewportMeta && hasTelLink
+    status: botChallenge.detected ? "warn" : c7Pts >= 9 ? "pass" : c7Pts >= 5 ? "warn" : "fail",
+    detail: botChallenge.detected
+      ? wafSkipNote
+      : viewportMeta && hasTelLink
         ? "Mobile viewport configured and clickable tel: phone link detected."
         : !viewportMeta
           ? "Missing mobile viewport meta tag—site may render zoomed-out on phones."
@@ -617,17 +730,20 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
 
   // 8. LocalBusiness & FAQPage JSON-LD Schema (14 pts)
   let c8Pts = 0;
-  if (hasLocalSchema) c8Pts += 10;
-  else if (schema.blocks > 0) c8Pts += 5;
-  if (hasFaqSchema) c8Pts += 4;
+  if (!botChallenge.detected) {
+    if (hasLocalSchema) c8Pts += 10;
+    else if (schema.blocks > 0) c8Pts += 5;
+    if (hasFaqSchema) c8Pts += 4;
+  }
   checks.push({
     id: "schema",
     name: "LocalBusiness & FAQPage JSON-LD Schema",
     points: c8Pts,
     maxPoints: 14,
-    status: c8Pts >= 10 ? "pass" : c8Pts >= 5 ? "warn" : "fail",
-    detail:
-      schema.types.length > 0
+    status: botChallenge.detected ? "warn" : c8Pts >= 10 ? "pass" : c8Pts >= 5 ? "warn" : "fail",
+    detail: botChallenge.detected
+      ? wafSkipNote
+      : schema.types.length > 0
         ? `Detected JSON-LD types: ${schema.types.slice(0, 6).join(", ")}${
             !hasLocalSchema ? " (missing LocalBusiness/Organization entity)." : !hasFaqSchema ? " (add FAQPage for extra AI answer extraction)." : "."
           }`
@@ -635,33 +751,38 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   });
 
   // 9. Canonical Tag (6 pts)
-  const canonicalOk = Boolean(canonical) && /^https:\/\//i.test(canonical);
+  const canonicalOk = !botChallenge.detected && Boolean(canonical) && /^https:\/\//i.test(canonical);
   checks.push({
     id: "canonical",
     name: "Canonical URL Alignment",
-    points: canonicalOk ? 6 : canonical ? 3 : 0,
+    points: botChallenge.detected ? 0 : canonicalOk ? 6 : canonical ? 3 : 0,
     maxPoints: 6,
-    status: canonicalOk ? "pass" : canonical ? "warn" : "fail",
-    detail: canonicalOk
-      ? `Clean HTTPS canonical tag set (${canonical}).`
-      : canonical
-        ? `Canonical points to non-HTTPS or relative URL (${canonical}).`
-        : "No <link rel=\"canonical\"> tag found—risks duplicate www/non-www indexing.",
+    status: botChallenge.detected ? "warn" : canonicalOk ? "pass" : canonical ? "warn" : "fail",
+    detail: botChallenge.detected
+      ? wafSkipNote
+      : canonicalOk
+        ? `Clean HTTPS canonical tag set (${canonical}).`
+        : canonical
+          ? `Canonical points to non-HTTPS or relative URL (${canonical}).`
+          : "No <link rel=\"canonical\"> tag found—risks duplicate www/non-www indexing.",
   });
 
   // 10. Open Graph & Social Preview Tags (6 pts)
   let c10Pts = 0;
-  if (ogTitle) c10Pts += 2;
-  if (ogDesc) c10Pts += 2;
-  if (ogImage) c10Pts += 2;
+  if (!botChallenge.detected) {
+    if (ogTitle) c10Pts += 2;
+    if (ogDesc) c10Pts += 2;
+    if (ogImage) c10Pts += 2;
+  }
   checks.push({
     id: "opengraph",
     name: "Facebook / SMS Link Preview (Open Graph)",
     points: c10Pts,
     maxPoints: 6,
-    status: c10Pts === 6 ? "pass" : c10Pts >= 4 ? "warn" : "fail",
-    detail:
-      c10Pts === 6
+    status: botChallenge.detected ? "warn" : c10Pts === 6 ? "pass" : c10Pts >= 4 ? "warn" : "fail",
+    detail: botChallenge.detected
+      ? wafSkipNote
+      : c10Pts === 6
         ? "og:title, og:description, and og:image all present for clean link shares."
         : "Incomplete Open Graph tags—sharing your link on Facebook or SMS may show a blank or ugly preview.",
   });
@@ -669,22 +790,33 @@ async function runDeterministicAudit(targetUrl, { businessName = "", cityTrade =
   const technicalScore = checks.reduce((sum, c) => sum + c.points, 0);
 
   return {
-    reachable: pageRes.ok,
+    reachable: pageRes.ok && !botChallenge.detected,
     httpStatus: pageRes.status,
     responseMs: pageRes.ms,
     finalUrl: pageRes.finalUrl,
     hostname: new URL(pageRes.finalUrl || targetUrl.href).hostname,
     technicalScore,
+    botChallenge,
     detectedEntity: schema.entity,
-    snippetPreview: {
-      title: title || "(Missing <title> tag)",
-      description: metaDesc || "(Missing meta description — Google will guess snippet text from page body.)",
-      h1: h1 || "(No H1 heading detected)",
-      canonical: canonical || "(None)",
-      schemaTypes: schema.types,
-      sitemapUrls,
-      hasLlmsTxt: llmsOk,
-    },
+    snippetPreview: botChallenge.detected
+      ? {
+          title: `(Blocked by ${botChallenge.provider} Bot Challenge — HTML unreadable)`,
+          description: botChallenge.message,
+          h1: "(Unreadable behind edge WAF bot challenge)",
+          canonical: "(Unreadable behind edge WAF bot challenge)",
+          schemaTypes: [],
+          sitemapUrls,
+          hasLlmsTxt: llmsOk,
+        }
+      : {
+          title: title || "(Missing <title> tag)",
+          description: metaDesc || "(Missing meta description — Google will guess snippet text from page body.)",
+          h1: h1 || "(No H1 heading detected)",
+          canonical: canonical || "(None)",
+          schemaTypes: schema.types,
+          sitemapUrls,
+          hasLlmsTxt: llmsOk,
+        },
     crawlerMatrix,
     checks,
   };
@@ -697,6 +829,7 @@ const AI_VISIBILITY_SCHEMA = {
       type: "string",
       enum: ["yes", "partial", "no", "unknown"],
     },
+    verifiedBusinessName: { type: "string" },
     aiReadinessVerdict: { type: "string" },
     summary: { type: "string" },
     profilesFound: {
@@ -722,14 +855,39 @@ const AI_VISIBILITY_SCHEMA = {
 const AI_GROUNDING_PROMPT = `You are Cite, a forensic local Google & AI Search visibility auditor built by The Citation Agency (San Tan Valley, AZ).
 Use live Google Search grounding to check where the user's business and website actually appear in organic web search right now.
 
-STRICT ACCURACY & ANTI-FALSE-NEGATIVE RULES (CRITICAL):
-1. ALWAYS search using the real business name + city/state (and phone if provided) in addition to site:<hostname> — NEVER judge a business solely by searching its raw domain name string!
-2. Google Web Search grounding reads ORGANIC WEB PAGES and third-party web directories (Yelp, Facebook, BBB, Angi, Nextdoor, MapQuest, local directories) — it does NOT directly inspect the Google Maps / Google Business Profile Local Pack sidebar card.
-3. THEREFORE, NEVER claim a business "has no Google Business Profile", "is missing a GBP", or "is absent from Google Maps." A business very often has an active Google Business Profile even when no google.com/maps URL appears in organic web snippets.
-4. If organic web search surfaces the business's own website but does not surface strong third-party directory pages (Yelp, Facebook, BBB, Angi, Nextdoor, local directories), state that accurately—e.g. "Organic web results surfaced your website, but major third-party directories (Yelp, Facebook, BBB, Angi) did not rank prominently for your brand name—verify your Google Business Profile and local directory listings all use the exact same business name and HTTPS website URL."
-5. ONLY list URLs in profilesFound that actually appeared in your live Google Search grounding results OR were explicitly detected on the audited website's own HTML/sameAs (label those clearly as "Linked on Website"). NEVER invent or guess URLs, review counts, or star ratings.
-6. Ground at least 2 of the 3 topBlockers in the 100% verified deterministic technical findings from Part 1 (whenever technical gaps exist) so every blocker is indisputable and verifiable on the spot.
-7. Never promise guaranteed #1 Google rankings or guaranteed ChatGPT recommendations. Plain, practical English for a small business owner. Zero AI clichés ("elevate", "unlock", "game-changer", "seamless").`;
+STRICT ACCURACY, COST-BUDGET & ANTI-FALSE-NEGATIVE RULES (CRITICAL):
+1. SEARCH BUDGET (STRICT): Execute AT MOST 2 Google Search queries total per audit (do not issue exploratory follow-up loops). Combine brand name + city/state in one query and use site:<hostname> as the second query.
+2. ALWAYS search using the real business name + city/state when known in addition to site:<hostname> — NEVER judge a business solely by searching its raw domain name string!
+3. EDGE WAF / BOT CHALLENGE RULE: If Part 1 reports an Edge WAF / Bot Challenge (e.g., Cloudflare HTTP 403), NEVER claim the live page is "missing an H1 tag, meta description, or schema"—because HTML could not be inspected behind the firewall. Instead, identify the real business name from Google's organic index (via site:<hostname>), put that clean name in verifiedBusinessName (never a challenge phrase like "Just a moment..."), and make whitelisting verified search & AI crawlers (Googlebot, OAI-SearchBot, PerplexityBot, Claude-SearchBot) past CDN/WAF bot challenges your #1 topBlocker.
+4. Google Web Search grounding reads ORGANIC WEB PAGES and third-party web directories (Yelp, Facebook, BBB, Angi, Nextdoor, MapQuest, local directories) — it does NOT directly inspect the Google Maps / Google Business Profile Local Pack sidebar card.
+5. THEREFORE, NEVER claim a business "has no Google Business Profile", "is missing a GBP", or "is absent from Google Maps." A business very often has an active Google Business Profile even when no google.com/maps URL appears in organic web snippets.
+6. If organic web search surfaces the business's own website but does not surface strong third-party directory pages (Yelp, Facebook, BBB, Angi, Nextdoor, local directories), state that accurately—e.g. "Organic web results surfaced your website, but major third-party directories (Yelp, Facebook, BBB, Angi) did not rank prominently for your brand name—verify your Google Business Profile and local directory listings all use the exact same business name and HTTPS website URL."
+7. ONLY list URLs in profilesFound that actually appeared in your live Google Search grounding results OR were explicitly detected on the audited website's own HTML/sameAs (label those clearly as "Linked on Website"). NEVER invent or guess URLs, review counts, or star ratings.
+8. Ground at least 2 of the 3 topBlockers in the 100% verified deterministic technical findings from Part 1 (whenever technical gaps exist) so every blocker is indisputable and verifiable on the spot.
+9. Never promise guaranteed #1 Google rankings or guaranteed ChatGPT recommendations. Plain, practical English for a small business owner. Zero AI clichés ("elevate", "unlock", "game-changer", "seamless").`;
+
+function extractGroundingQueries(interaction) {
+  const seenIds = new Set();
+  const queries = [];
+  const candidates = [
+    ...(Array.isArray(interaction?.steps) ? interaction.steps : []),
+    ...(Array.isArray(interaction?.outputs) ? interaction.outputs : []),
+  ];
+  for (const step of candidates) {
+    if (!step || step.type !== "google_search_call") continue;
+    if (step.id && seenIds.has(step.id)) continue;
+    if (step.id) seenIds.add(step.id);
+    const qs = step.arguments?.queries;
+    if (Array.isArray(qs) && qs.length > 0) {
+      for (const q of qs) {
+        if (typeof q === "string" && q.trim()) queries.push(q.trim());
+      }
+    } else {
+      queries.push("(google_search_call)");
+    }
+  }
+  return queries;
+}
 
 function buildFallbackAiPresence(tech, { businessName, cityTrade }) {
   const failing = tech.checks
@@ -749,18 +907,22 @@ function buildFallbackAiPresence(tech, { businessName, cityTrade }) {
 
   return {
     engine: "deterministic",
+    groundingQueriesCount: 0,
     websiteFoundInSearch: tech.reachable ? "unknown" : "no",
-    aiReadinessVerdict:
-      tech.technicalScore >= 80
+    aiReadinessVerdict: tech.botChallenge?.detected
+      ? `Edge WAF Bot Challenge Detected (${tech.botChallenge.provider})`
+      : tech.technicalScore >= 80
         ? "Strong Technical & AI Foundation"
         : tech.technicalScore >= 55
           ? "Partially Ready — Key Google & AI Gaps Found"
           : "High Risk of Being Missed by Google & AI Search",
-    summary: tech.reachable
-      ? `Your live website (${tech.hostname}) scored ${tech.technicalScore}/100 on Cite's 10-point technical & AI crawler audit.${
-          businessName || cityTrade ? ` Live Google Search grounding activates automatically once GEMINI_API_KEY is connected on Netlify.` : ""
-        }`
-      : `Cite could not reach ${tech.hostname} live (HTTP ${tech.httpStatus || "unreachable"}). If our server can't load your site, Googlebot and AI crawlers can't read it either.`,
+    summary: tech.botChallenge?.detected
+      ? tech.botChallenge.message
+      : tech.reachable
+        ? `Your live website (${tech.hostname}) scored ${tech.technicalScore}/100 on Cite's 10-point technical & AI crawler audit.${
+            businessName || cityTrade ? ` Live Google Search grounding activates automatically once GEMINI_API_KEY is connected on Netlify.` : ""
+          }`
+        : `Cite could not reach ${tech.hostname} live (HTTP ${tech.httpStatus || "unreachable"}). If our server can't load your site, Googlebot and AI crawlers can't read it either.`,
     profilesFound: tech.reachable
       ? [{ platform: "Website (Direct Live Check)", url: tech.finalUrl, note: `HTTP ${tech.httpStatus} in ${tech.responseMs}ms` }]
       : [],
@@ -783,6 +945,7 @@ async function runGroundedAiLookup(apiKey, tech, { businessName, cityTrade }) {
       .join("\n");
 
     const entity = tech.detectedEntity || {};
+    const wafBlocked = Boolean(tech.botChallenge?.detected);
     const effectiveBiz = businessName || entity.name || tech.hostname;
     const effectiveLocation = cityTrade || entity.city || "";
     const linkedSummary = [
@@ -790,9 +953,29 @@ async function runGroundedAiLookup(apiKey, tech, { businessName, cityTrade }) {
       ...(entity.sameAs || []).map((u) => `JSON-LD sameAs: ${u}`),
     ].join("; ");
 
+    const searchInstructions =
+      wafBlocked && !businessName
+        ? [
+            `Run AT MOST 2 Google web searches total:`,
+            `1) site:${tech.hostname}`,
+            `2) Only if needed after query 1 identifies the real business name, run ONE brand + city query to verify third-party directories.`,
+          ]
+        : [
+            `Run AT MOST 2 Google web searches total:`,
+            `1) "${effectiveBiz}" ${effectiveLocation ? `"${effectiveLocation}"` : ""}`.trim(),
+            `2) site:${tech.hostname}`,
+          ];
+
     const prompt = [
       `Target Website: ${tech.finalUrl} (hostname: ${tech.hostname})`,
-      `Effective Business Name: ${effectiveBiz}${businessName ? " (user-entered)" : " (auto-detected from site HTML/JSON-LD)"}`,
+      wafBlocked
+        ? `Edge WAF / Bot Challenge Detected: YES (${tech.botChallenge.provider}, HTTP ${tech.botChallenge.httpStatus}) — live homepage HTML could NOT be parsed in Part 1. Do NOT report missing HTML tags/schema as confirmed defects.`
+        : "",
+      `Effective Business Name: ${
+        wafBlocked && !businessName
+          ? `(Unreadable behind ${tech.botChallenge.provider} WAF — resolve from site:${tech.hostname} organic search results and return it in verifiedBusinessName)`
+          : `${effectiveBiz}${businessName ? " (user-entered)" : " (auto-detected from site HTML/JSON-LD)"}`
+      }`,
       effectiveLocation ? `Effective City / Trade: ${effectiveLocation}` : "",
       entity.phone ? `Auto-Detected Business Phone: ${entity.phone}` : "",
       linkedSummary ? `External Profiles Already Linked on Website HTML: ${linkedSummary}` : "",
@@ -801,12 +984,9 @@ async function runGroundedAiLookup(apiKey, tech, { businessName, cityTrade }) {
       `Detected H1: ${tech.snippetPreview.h1}`,
       `Detected JSON-LD Types: ${tech.snippetPreview.schemaTypes.join(", ") || "None"}`,
       `Has llms.txt: ${tech.snippetPreview.hasLlmsTxt ? "Yes" : "No"}`,
-      failingSummary ? `Verified Technical Gaps Found in Part 1:\n${failingSummary}` : "All 10 technical checks passed.",
-      `Run live Google web searches for:`,
-      `1) "${effectiveBiz}" ${effectiveLocation ? `"${effectiveLocation}"` : ""}`,
-      entity.phone ? `2) "${entity.phone}" "${effectiveBiz}"` : "",
-      `3) site:${tech.hostname}`,
-      `Check whether the website is indexed in organic search, list any verified third-party web profiles that surface (Facebook, Yelp, BBB, Angi, Nextdoor, Clutch, local directories—plus any profiles linked on the site HTML), NEVER claim Google Business Profile / Google Maps is missing from web-only results, and return 3 strictly accurate, high-impact topBlockers (prioritizing verified Part 1 technical gaps first).`,
+      failingSummary ? `Verified Technical Findings from Part 1:\n${failingSummary}` : "All 10 technical checks passed.",
+      ...searchInstructions,
+      `Check whether the website is indexed in organic search, return the clean business name in verifiedBusinessName, list any verified third-party web profiles that surface (Facebook, Yelp, BBB, Angi, Nextdoor, Clutch, local directories—plus any profiles linked on the site HTML), NEVER claim Google Business Profile / Google Maps is missing from web-only results, and return 3 strictly accurate, high-impact topBlockers (prioritizing verified Part 1 findings first).`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -825,8 +1005,13 @@ async function runGroundedAiLookup(apiKey, tech, { businessName, cityTrade }) {
       },
     });
 
+    const groundingQueries = extractGroundingQueries(interaction);
     const parsed = JSON.parse(interaction.output_text);
-    return { engine: "gemini-3.8-flash+google_search", ...parsed };
+    return {
+      engine: "gemini-3.8-flash+google_search",
+      groundingQueriesCount: groundingQueries.length,
+      ...parsed,
+    };
   } catch (err) {
     console.error("Cite grounded AI lookup fallback:", err?.message || err);
     return buildFallbackAiPresence(tech, { businessName, cityTrade });
@@ -864,6 +1049,18 @@ export default async (req) => {
     "";
 
   const aiPresence = await runGroundedAiLookup(apiKey, tech, { businessName, cityTrade });
+
+  // If Edge WAF blocked HTML entity extraction, adopt verified business name from Google's organic index
+  if (tech.botChallenge?.detected && !tech.detectedEntity?.name && aiPresence?.verifiedBusinessName) {
+    const cleaned = String(aiPresence.verifiedBusinessName).trim().slice(0, 80);
+    if (cleaned && !CHALLENGE_TITLE_RE.test(cleaned)) {
+      tech.detectedEntity = {
+        ...tech.detectedEntity,
+        name: cleaned,
+        source: "google_search_index",
+      };
+    }
+  }
 
   return jsonResponse(
     {

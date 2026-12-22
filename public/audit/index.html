@@ -228,10 +228,22 @@
     /* Crawler Matrix */
     .crawler-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-top: 14px;
     }
+    .waf-banner {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .waf-banner[hidden] { display: none !important; }
+    .waf-banner strong { color: #78350f; display: block; font-size: 15px; margin-bottom: 4px; }
     .crawler-tile {
       background: var(--cloud);
       border: 1px solid var(--line);
@@ -408,7 +420,7 @@
 
               <div class="trust-strip">
                 <span>✓ 10-Point Live Technical Check</span>
-                <span>✓ 6 AI Crawler Gates</span>
+                <span>✓ 8 Search &amp; AI Crawler Gates</span>
                 <span>✓ In-Memory Only (Zero Logins)</span>
               </div>
 
@@ -427,6 +439,10 @@
     <!-- Live Audit Results -->
     <section id="audit-results" class="band" hidden aria-live="polite">
       <div class="container">
+        <div id="waf-challenge-banner" class="waf-banner" role="status" hidden>
+          <strong id="waf-banner-title">Edge WAF / Bot Protection Challenge Detected</strong>
+          <span id="waf-banner-body"></span>
+        </div>
         <!-- Top Row: Score Ring + Google Snippet Preview -->
         <div class="results-grid-top">
           <div class="res-panel">
@@ -567,6 +583,15 @@
         ring.style.stroke = score >= 80 ? '#607D68' : score >= 55 ? '#C96B45' : '#B91C1C';
 
         const ai = data.aiPresence || {};
+        const wafBanner = document.getElementById('waf-challenge-banner');
+        if (data.botChallenge?.detected) {
+          document.getElementById('waf-banner-title').textContent =
+            `Edge WAF / Bot Challenge Detected (${data.botChallenge.provider || 'Firewall'} • HTTP ${data.botChallenge.httpStatus || data.httpStatus || 'Blocked'})`;
+          document.getElementById('waf-banner-body').textContent = data.botChallenge.message || '';
+          wafBanner.hidden = false;
+        } else {
+          wafBanner.hidden = true;
+        }
         document.getElementById('res-verdict').textContent = ai.aiReadinessVerdict || (score >= 80 ? 'Strong Foundation' : 'Visibility Gaps Spotted');
         document.getElementById('res-meta-line').textContent = `${data.hostname || ''} • HTTP ${data.httpStatus || 'ERR'} • ${data.responseMs || 0}ms`;
 
