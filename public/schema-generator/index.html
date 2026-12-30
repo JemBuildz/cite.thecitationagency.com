@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="facebook-domain-verification" content="hufuka3igvv85bpgmfeoz5on0rihv6" />
+  <title>Free LocalBusiness &amp; FAQPage JSON-LD Schema Generator | Cite</title>
+  <meta name="description" content="Generate valid LocalBusiness + FAQPage JSON-LD schema markup for your local service business website in 60 seconds. Free, browser-only, zero logins.">
+  <link rel="canonical" href="https://cite.thecitationagency.com/schema-generator/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#102A43">
+  <meta property="og:title" content="Free LocalBusiness &amp; FAQPage JSON-LD Schema Generator | Cite">
+  <meta property="og:description" content="Build valid LocalBusiness and FAQPage JSON-LD structured data for Google Search, Maps parity, and AI search citations. Zero logins, zero data stored.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cite.thecitationagency.com/schema-generator/">
+  <meta property="og:image" content="https://cite.thecitationagency.com/assets/og-cite.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/blog.css">
+  <style>
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: clamp(22px, 3.2vw, 34px);
+      align-items: start;
+    }
+    .gen-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: clamp(22px, 3vw, 30px);
+      box-shadow: 0 14px 40px rgba(16, 42, 67, 0.07);
+    }
+    .gen-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .gen-card-head h2 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .chip-btn:hover { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-3 { display: grid; grid-template-columns: 1.2fr 0.6fr 0.8fr; gap: 10px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+    .field .hint { font-size: 12px; color: var(--muted); margin: -2px 0 6px; }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      background: #faf9f6;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 13px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .field textarea { min-height: 70px; resize: vertical; line-height: 1.5; }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(201, 107, 69, 0.25);
+    }
+    .faq-box {
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 6px;
+    }
+    .faq-box h3 { margin: 0 0 4px; font-size: 14px; font-weight: 800; }
+    .faq-pair {
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .output-sticky { position: sticky; top: 94px; }
+    .code-shell {
+      background: #102a43;
+      color: #f7f4ee;
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+      border: 1px solid rgba(16, 42, 67, 0.25);
+    }
+    .code-shell pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #edf3ee;
+      color: #2b593c;
+      border: 1px solid rgba(96, 125, 104, 0.35);
+    }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .steps-box {
+      margin-top: 18px;
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .steps-box h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+    .steps-box ol { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .steps-box li + li { margin-top: 4px; }
+    .bridge-card {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #f5e8dc, #e5c2a3);
+      border: 1px solid rgba(16, 42, 67, 0.16);
+      border-radius: 16px;
+      padding: clamp(22px, 3.4vw, 34px);
+    }
+    .bridge-card h3 { margin: 0 0 8px; font-size: clamp(22px, 2.8vw, 30px); font-weight: 900; line-height: 1.15; }
+    .bridge-card p { margin: 0 0 18px; font-size: 15px; color: var(--brown); max-width: 720px; }
+    @media (max-width: 960px) {
+      .gen-grid { grid-template-columns: 1fr; }
+      .output-sticky { position: static; }
+    }
+    @media (max-width: 600px) {
+      .form-2, .form-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Cite Home", "item": "https://cite.thecitationagency.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Free LocalBusiness Schema Generator", "item": "https://cite.thecitationagency.com/schema-generator/" }
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://cite.thecitationagency.com/schema-generator/#app",
+        "name": "Cite Free LocalBusiness & FAQPage JSON-LD Schema Generator",
+        "url": "https://cite.thecitationagency.com/schema-generator/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free browser-only LocalBusiness and FAQPage JSON-LD structured data generator built for local contractors and small businesses. Validates JSON live with zero logins and zero data stored.",
+        "creator": { "@id": "https://thecitationagency.com/#organization" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do service-area contractors need a street address in LocalBusiness schema?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. If you work from home or visit customer properties, leave Street Address blank and fill in City, State, ZIP, and Service Areas (areaServed) so your schema stays accurate without publishing a home street address."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why bundle FAQPage with LocalBusiness in one @graph?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "LocalBusiness schema defines your official business name, trade type, phone, towns served, and social profiles (sameAs), while FAQPage structures your common customer answers so Google AI Overviews, ChatGPT, and Perplexity can extract clean facts—earning all 14/14 points on Cite's Schema check."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do I paste the generated JSON-LD script tag?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Paste the full script block inside the head section of your homepage HTML (or via your CMS header scripts setting). Make sure every detail in your JSON-LD matches what is visibly written on the page."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" aria-label="Cite by The Citation Agency">
+        <img src="/assets/cite-icon.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;">
+        <span class="brand-word">Cite</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/audit/" class="nav-link">Free Site Scanner</a>
+        <a href="/llms-generator/" class="nav-link">llms.txt Generator</a>
+        <a href="/schema-generator/" class="nav-link is-current">Schema Generator</a>
+        <a href="/blog/" class="nav-link">Blog</a>
+        <a href="/contact/" class="nav-link">Contact</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="https://santanvalleypros.thecitationagency.com/" target="_blank" rel="noopener noreferrer" class="nav-link">Directory</a>
+        <a href="/audit/" class="btn btn-yellow">Free Site Check</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span class="sep" aria-hidden="true">›</span>
+          <span class="current" aria-current="page">Free Schema Generator</span>
+        </nav>
+        <p class="kicker">Free Local SEO &amp; AEO Tool • Zero Logins • Live JSON Validation</p>
+        <h1 style="font-size:clamp(36px,4.8vw,60px);">Free <code>LocalBusiness</code> &amp; <code>FAQPage</code> Schema Generator</h1>
+        <p class="hero-sub">
+          Generate valid, copy-paste JSON-LD structured data tailored to your trade—matching Cite's highest-weight 14-point schema check without hiring an SEO retainer.
+        </p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div class="gen-grid">
+          <!-- Left: Form -->
+          <div class="gen-card">
+            <div class="gen-card-head">
+              <h2>1. Enter Verified Business Details</h2>
+              <div class="chip-group">
+                <button type="button" id="load-example-schema" class="chip-btn">Load Local Example</button>
+                <button type="button" id="clear-schema" class="chip-btn">Clear</button>
+              </div>
+            </div>
+
+            <form id="schema-form" novalidate>
+              <div class="form-2">
+                <div class="field">
+                  <label for="s-type">Trade / Schema <code>@type</code> *</label>
+                  <select id="s-type">
+                    <option value="HomeAndConstructionBusiness">HomeAndConstructionBusiness</option>
+                    <option value="LocalBusiness">LocalBusiness (General)</option>
+                    <option value="Landscaper">Landscaper</option>
+                    <option value="RoofingContractor">RoofingContractor</option>
+                    <option value="Plumber">Plumber</option>
+                    <option value="HVACBusiness">HVACBusiness</option>
+                    <option value="Electrician">Electrician</option>
+                    <option value="GeneralContractor">GeneralContractor</option>
+                    <option value="HousePainter">HousePainter</option>
+                    <option value="AutoRepair">AutoRepair</option>
+                    <option value="Locksmith">Locksmith</option>
+                    <option value="MovingCompany">MovingCompany</option>
+                    <option value="ProfessionalService">ProfessionalService</option>
+                    <option value="RealEstateAgent">RealEstateAgent</option>
+                    <option value="Dentist">Dentist</option>
+                    <option value="LegalService">LegalService</option>
+                    <option value="Restaurant">Restaurant</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="s-name">Business Name *</label>
+                  <input id="s-name" type="text" placeholder="e.g. Desert Turf &amp; Rock Pros LLC">
+                </div>
+              </div>
+
+              <div class="form-2">
+                <div class="field">
+                  <label for="s-url">Website URL *</label>
+                  <input id="s-url" type="url" placeholder="https://yourbusiness.com/">
+                </div>
+                <div class="field">
+                  <label for="s-phone">Public Phone Number</label>
+                  <input id="s-phone" type="tel" placeholder="+1-480-555-0199">
+                </div>
+              </div>
+
+              <div class="form-2">
+                <div class="field">
+                  <label for="s-email">Public Email (optional)</label>
+                  <input id="s-email" type="email" placeholder="quotes@yourbusiness.com">
+                </div>
+                <div class="field">
+                  <label for="s-street">Street Address <span style="font-weight:500;color:var(--muted);">(blank for service-area)</span></label>
+                  <input id="s-street" type="text" placeholder="Leave blank if mobile / home-based">
+                </div>
+              </div>
+
+              <div class="form-3">
+                <div class="field">
+                  <label for="s-city">City</label>
+                  <input id="s-city" type="text" placeholder="San Tan Valley">
+                </div>
+                <div class="field">
+                  <label for="s-state">State</label>
+                  <input id="s-state" type="text" placeholder="AZ" maxlength="10">
+                </div>
+                <div class="field">
+                  <label for="s-zip">ZIP Code</label>
+                  <input id="s-zip" type="text" placeholder="85143" maxlength="12">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="s-areas">Service Areas (comma-separated towns)</label>
+                <input id="s-areas" type="text" placeholder="San Tan Valley, AZ, Queen Creek, AZ, Gilbert, AZ">
+              </div>
+
+              <div class="field">
+                <label for="s-desc">Short Description (match your visible page copy)</label>
+                <textarea id="s-desc" rows="2" placeholder="Local artificial turf, paver patio, and desert rock contractor serving San Tan Valley and Queen Creek homeowners."></textarea>
+              </div>
+
+              <div class="form-2">
+                <div class="field">
+                  <label for="s-hours">Hours (optional)</label>
+                  <input id="s-hours" type="text" placeholder="Mo-Sa 07:00-18:00">
+                </div>
+                <div class="field">
+                  <label for="s-price">Price Range (optional)</label>
+                  <input id="s-price" type="text" placeholder="$$">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="s-sameas">Verified Profiles (<code>sameAs</code>, one URL per line)</label>
+                <p class="hint">Add your real Facebook Page, Google Maps link, Yelp, BBB, or local directory profile.</p>
+                <textarea id="s-sameas" rows="2" placeholder="https://www.facebook.com/YourBusiness&#10;https://santanvalleypros.thecitationagency.com/"></textarea>
+              </div>
+
+              <div class="faq-box">
+                <h3>Optional FAQPage Bundle (+4 bonus pts on Cite)</h3>
+                <p class="hint" style="margin:0;">Make sure these exact Q&amp;As also appear visibly on your page so Google stays happy.</p>
+                <div class="faq-pair">
+                  <div class="field" style="margin-bottom:8px;">
+                    <label for="s-q1">FAQ Question 1</label>
+                    <input id="s-q1" type="text" placeholder="e.g. Which East Valley towns do you serve?">
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label for="s-a1">FAQ Answer 1</label>
+                    <textarea id="s-a1" rows="2" placeholder="We serve San Tan Valley, Queen Creek, Gilbert, and surrounding Phoenix East Valley neighborhoods."></textarea>
+                  </div>
+                </div>
+                <div class="faq-pair">
+                  <div class="field" style="margin-bottom:8px;">
+                    <label for="s-q2">FAQ Question 2</label>
+                    <input id="s-q2" type="text" placeholder="e.g. Do you offer free written estimates?">
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label for="s-a2">FAQ Answer 2</label>
+                    <textarea id="s-a2" rows="2" placeholder="Yes—call or message us with your cross streets and project details for a free on-site written quote."></textarea>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Live JSON-LD Output -->
+          <div class="gen-card output-sticky">
+            <div class="gen-card-head">
+              <h2>2. Copy-Paste JSON-LD</h2>
+              <span id="schema-status" class="status-pill">Valid JSON-LD ✓</span>
+            </div>
+
+            <div class="code-shell">
+              <pre id="schema-output"></pre>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="copy-schema-btn" class="btn btn-primary">
+                <span id="copy-schema-label">Copy Script Tag</span>
+              </button>
+              <button type="button" id="download-schema-btn" class="btn btn-secondary">
+                Download JSON-LD
+              </button>
+              <a href="/llms-generator/" class="btn btn-secondary">Next: llms.txt Generator →</a>
+            </div>
+
+            <div class="steps-box">
+              <h3>How to install safely</h3>
+              <ol>
+                <li>Paste the entire <code>&lt;script type="application/ld+json"&gt;</code> block inside the <code>&lt;head&gt;</code> of your homepage (or your CMS "Header Scripts" field).</li>
+                <li>Keep every phone number, city, and FAQ answer identical to what visitors actually read on the page.</li>
+                <li>Run <a href="/audit/" style="font-weight:800;text-decoration:underline;">Cite's Free Site Scanner</a> to confirm your live JSON-LD parses cleanly for up to 14/14 points.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="bridge-card">
+          <p class="kicker" style="margin-bottom:8px;">Verify It Live on Your Domain</p>
+          <h3>Ready to test your live JSON-LD, 8 AI crawlers &amp; Google visibility?</h3>
+          <p>
+            Once you paste your schema and upload <code>llms.txt</code>, scan your domain free on Cite—or order a <strong>$17 Written Fix Pack</strong> for every remaining technical fix, or a 48-hour <strong>$260 owner-controlled website</strong> from <strong>The Citation Agency</strong>.
+          </p>
+          <div class="hero-actions">
+            <a href="/audit/" class="btn btn-primary">Run Free Live Site Scan →</a>
+            <a href="/llms-generator/" class="btn btn-secondary">Free llms.txt Generator</a>
+            <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">$17 Fix Pack or $260 Site ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-cloud" aria-labelledby="faq-heading">
+      <div class="article">
+        <p class="kicker">Plain-English FAQ</p>
+        <h2 id="faq-heading" style="margin-top:0;">Schema rules every local business should follow</h2>
+        <div class="article-faq-list">
+          <div class="article-faq-item">
+            <h3>What if I don't have a public storefront address?</h3>
+            <p>Leave <strong>Street Address</strong> blank. Service-area contractors can list City, State, ZIP, and <code>areaServed</code> towns cleanly without exposing a home address.</p>
+          </div>
+          <div class="article-faq-item">
+            <h3>Why should my JSON-LD match my Google Business Profile and page text?</h3>
+            <p>Google's structured-data guidelines require schema to mirror visible page content—and matching your exact business name, phone number, and HTTPS URL across your site, GBP, and <code>sameAs</code> profiles helps search and AI engines confirm you're the same verified entity.</p>
+          </div>
+          <div class="article-faq-item">
+            <h3>Does Cite save anything I type here?</h3>
+            <p>No. This generator runs 100% locally inside your browser with zero logins and zero data transmitted or stored.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid-wrap">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>© 2026 <strong style="color:#ffffff;">The Citation Agency</strong> · San Tan Valley, AZ 85143 · <a href="mailto:contact@thecitationagency.com" style="color:#f3c4a8;">contact@thecitationagency.com</a></span>
+        <span><a href="/" style="color:#ffffff;">Cite Home</a> · <a href="/audit/" style="color:#ffffff;">Free Scanner</a> · <a href="/llms-generator/" style="color:#ffffff;">llms.txt Generator</a> · <a href="/blog/" style="color:#ffffff;">Blog</a> · <a href="/llms.txt" style="color:#ffffff;">llms.txt</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const f = {
+        type: document.getElementById('s-type'),
+        name: document.getElementById('s-name'),
+        url: document.getElementById('s-url'),
+        phone: document.getElementById('s-phone'),
+        email: document.getElementById('s-email'),
+        street: document.getElementById('s-street'),
+        city: document.getElementById('s-city'),
+        state: document.getElementById('s-state'),
+        zip: document.getElementById('s-zip'),
+        areas: document.getElementById('s-areas'),
+        desc: document.getElementById('s-desc'),
+        hours: document.getElementById('s-hours'),
+        price: document.getElementById('s-price'),
+        sameas: document.getElementById('s-sameas'),
+        q1: document.getElementById('s-q1'),
+        a1: document.getElementById('s-a1'),
+        q2: document.getElementById('s-q2'),
+        a2: document.getElementById('s-a2'),
+      };
+      const outEl = document.getElementById('schema-output');
+      const statusEl = document.getElementById('schema-status');
+      let rawJsonString = '';
+
+      function normalizeUrl(raw) {
+        const s = raw.trim();
+        if (!s) return '';
+        return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+      }
+
+      function buildSchema() {
+        const type = f.type.value || 'LocalBusiness';
+        const name = f.name.value.trim() || 'Your Local Business Name';
+        const url = normalizeUrl(f.url.value) || 'https://yourbusiness.com/';
+        const cleanBase = url.replace(/\/$/, '');
+
+        const biz = {
+          '@type': type,
+          '@id': `${cleanBase}/#business`,
+          name,
+          url,
+        };
+        if (f.desc.value.trim()) biz.description = f.desc.value.trim();
+        if (f.phone.value.trim()) biz.telephone = f.phone.value.trim();
+        if (f.email.value.trim()) biz.email = f.email.value.trim();
+        if (f.price.value.trim()) biz.priceRange = f.price.value.trim();
+        if (f.hours.value.trim()) biz.openingHours = f.hours.value.trim();
+
+        const addr = { '@type': 'PostalAddress', addressCountry: 'US' };
+        let hasAddr = false;
+        if (f.street.value.trim()) { addr.streetAddress = f.street.value.trim(); hasAddr = true; }
+        if (f.city.value.trim()) { addr.addressLocality = f.city.value.trim(); hasAddr = true; }
+        if (f.state.value.trim()) { addr.addressRegion = f.state.value.trim(); hasAddr = true; }
+        if (f.zip.value.trim()) { addr.postalCode = f.zip.value.trim(); hasAddr = true; }
+        if (hasAddr) biz.address = addr;
+
+        const areas = f.areas.value
+          .split(/\r?\n|,/)
+          .map((a) => a.trim())
+          .filter(Boolean);
+        if (areas.length > 0) {
+          biz.areaServed = areas.map((a) => ({ '@type': 'City', name: a }));
+        }
+
+        const sameAs = f.sameas.value
+          .split(/\r?\n/)
+          .map((u) => normalizeUrl(u))
+          .filter((u) => /^https?:\/\//i.test(u));
+        if (sameAs.length > 0) biz.sameAs = sameAs;
+
+        const faqs = [
+          [f.q1.value.trim(), f.a1.value.trim()],
+          [f.q2.value.trim(), f.a2.value.trim()],
+        ].filter(([q, a]) => q && a);
+
+        const doc = faqs.length > 0
+          ? {
+              '@context': 'https://schema.org',
+              '@graph': [
+                biz,
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: faqs.map(([q, a]) => ({
+                    '@type': 'Question',
+                    name: q,
+                    acceptedAnswer: { '@type': 'Answer', text: a },
+                  })),
+                },
+              ],
+            }
+          : { '@context': 'https://schema.org', ...biz };
+
+        rawJsonString = JSON.stringify(doc, null, 2);
+        const openTag = '<' + 'script type="application/ld+json">';
+        const closeTag = '<' + '/script>';
+        const safeJson = rawJsonString.replace(new RegExp('<' + '/script>', 'gi'), '<' + '\\/script>');
+        outEl.textContent = `${openTag}\n${safeJson}\n${closeTag}`;
+
+        try {
+          JSON.parse(rawJsonString);
+          statusEl.textContent = faqs.length > 0
+            ? `Valid JSON-LD ✓ • ${type} + FAQPage (14/14 Cite pts)`
+            : `Valid JSON-LD ✓ • ${type} (10/14 Cite pts)`;
+        } catch {
+          statusEl.textContent = 'Invalid JSON';
+        }
+      }
+
+      Object.values(f).forEach((el) => {
+        el.addEventListener('input', buildSchema);
+        el.addEventListener('change', buildSchema);
+      });
+
+      document.getElementById('load-example-schema').addEventListener('click', () => {
+        f.type.value = 'Landscaper';
+        f.name.value = 'Desert Turf & Rock Pros LLC';
+        f.url.value = 'https://desertturfprosaz.com/';
+        f.phone.value = '+1-480-555-0199';
+        f.email.value = 'quotes@desertturfprosaz.com';
+        f.street.value = '';
+        f.city.value = 'San Tan Valley';
+        f.state.value = 'AZ';
+        f.zip.value = '85143';
+        f.areas.value = 'San Tan Valley, Queen Creek, Gilbert, Florence';
+        f.desc.value = 'Licensed artificial turf, paver patio, and desert rock landscaping contractor serving San Tan Valley and Queen Creek homeowners.';
+        f.hours.value = 'Mo-Sa 07:00-18:00';
+        f.price.value = '$$';
+        f.sameas.value = 'https://www.facebook.com/DesertTurfProsAZ\nhttps://santanvalleypros.thecitationagency.com/';
+        f.q1.value = 'Which East Valley towns do you serve?';
+        f.a1.value = 'We install artificial turf, pavers, and desert rock across San Tan Valley, Queen Creek, Gilbert, and Florence, AZ.';
+        f.q2.value = 'Do you offer free written estimates?';
+        f.a2.value = 'Yes. Call or message us with your cross streets for a free on-site measurement and clear written quote.';
+        buildSchema();
+      });
+
+      document.getElementById('clear-schema').addEventListener('click', () => {
+        Object.entries(f).forEach(([k, el]) => {
+          if (k === 'type') el.value = 'HomeAndConstructionBusiness';
+          else el.value = '';
+        });
+        buildSchema();
+      });
+
+      document.getElementById('copy-schema-btn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(outEl.textContent);
+          const lbl = document.getElementById('copy-schema-label');
+          lbl.textContent = 'Copied ✓';
+          setTimeout(() => { lbl.textContent = 'Copy Script Tag'; }, 2000);
+        } catch {}
+      });
+
+      document.getElementById('download-schema-btn').addEventListener('click', () => {
+        const blob = new Blob([rawJsonString + '\n'], { type: 'application/ld+json;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'localbusiness-schema.jsonld';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      });
+
+      buildSchema();
+    })();
+  </script>
+</body>
+</html>

@@ -1007,6 +1007,94 @@
       justify-content: flex-end;
       align-items: center;
     }
+    .trade-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+    .trade-tab-btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .trade-tab-btn:hover { border-color: var(--ink); }
+    .trade-tab-btn.is-active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .trade-panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: clamp(20px, 3vw, 28px);
+      margin-bottom: 32px;
+      box-shadow: 0 12px 34px rgba(16, 42, 67, 0.06);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .trade-panel h3 {
+      margin: 0 0 8px;
+      font-size: clamp(20px, 2.4vw, 26px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .trade-prompt-box {
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0 0;
+    }
+    .trade-prompt-box p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .trade-checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .trade-checklist li {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      padding-left: 20px;
+      position: relative;
+    }
+    .trade-checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 900;
+    }
+    .trade-schema-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f5e8dc;
+      color: #9a4422;
+      margin-bottom: 10px;
+    }
     .footer {
       background: var(--ink);
       color: rgba(255, 255, 255, 0.76);
@@ -1064,7 +1152,8 @@
       .home-hero-inner,
       .two-column,
       .report-grid,
-      .proof-grid { grid-template-columns: 1fr; }
+      .proof-grid,
+      .trade-panel { grid-template-columns: 1fr; }
       .pros-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .home-map-trades { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1097,10 +1186,10 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#how-it-works" class="nav-link">How Cite Works</a>
+        <a href="/llms-generator/" class="nav-link">llms.txt Tool</a>
+        <a href="/schema-generator/" class="nav-link">Schema Tool</a>
         <a href="#postlab" class="nav-link">PostLab Free</a>
         <a href="#compare" class="nav-link">Compare</a>
-        <a href="#faq" class="nav-link">FAQ</a>
-        <a href="/contact/" class="nav-link">Contact Us</a>
         <a href="/blog/" class="nav-link">Blog</a>
       </nav>
 
@@ -1628,6 +1717,42 @@
         <div class="section-head">
           <p class="kicker">Trades &amp; Built Ecosystem</p>
           <h2 id="trades-heading" class="home-title">Built for local trades that show up on time.</h2>
+          <p class="lede">Pick your trade below to see what homeowners actually ask Google &amp; ChatGPT—and the exact technical signals Cite checks first.</p>
+        </div>
+
+        <div class="trade-tabs" role="tablist" aria-label="Select your local trade">
+          <button type="button" class="trade-tab-btn is-active" role="tab" aria-selected="true" data-trade="landscaping">Landscaping &amp; Turf</button>
+          <button type="button" class="trade-tab-btn" role="tab" aria-selected="false" data-trade="roofing">Roofing &amp; HVAC</button>
+          <button type="button" class="trade-tab-btn" role="tab" aria-selected="false" data-trade="handyman">Handyman &amp; Remodel</button>
+          <button type="button" class="trade-tab-btn" role="tab" aria-selected="false" data-trade="painting">Painting &amp; Concrete</button>
+          <button type="button" class="trade-tab-btn" role="tab" aria-selected="false" data-trade="auto">Auto Repair</button>
+        </div>
+
+        <div id="trade-switcher-panel" class="trade-panel" role="tabpanel">
+          <div>
+            <span id="trade-schema-pill" class="trade-schema-pill">@type: Landscaper</span>
+            <h3 id="trade-panel-title">Landscaping, Artificial Turf &amp; Paver Contractors</h3>
+            <p id="trade-panel-desc" style="margin:0;font-size:15px;color:var(--muted);line-height:1.6;">
+              Homeowners searching for turf, pavers, or rock cleanups want proof you work in their exact town and an instant way to request a yard quote from their phone.
+            </p>
+            <div class="trade-prompt-box">
+              <p style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:4px;">Real Buyer Prompt in Google &amp; ChatGPT</p>
+              <p id="trade-panel-prompt">&ldquo;Who installs pet-friendly artificial turf and pavers in San Tan Valley or Queen Creek with strong Google reviews?&rdquo;</p>
+            </div>
+          </div>
+          <div>
+            <p style="margin:0 0 10px;font-size:12px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:var(--brown);">What Cite Checks &amp; Fixes First</p>
+            <ul id="trade-panel-list" class="trade-checklist">
+              <li>Explicit town &amp; ZIP service coverage (85140–85144) in title, H1, and <code>areaServed</code> schema</li>
+              <li>Clickable mobile <code>tel:</code> button and open AI crawler access (8 bots + Cloudflare WAF check)</li>
+              <li>Clean <code>/llms.txt</code> listing turf, rock, pavers &amp; free estimate terms so AI assistants cite real services</li>
+            </ul>
+            <div class="hero-actions">
+              <a href="/audit/" class="btn btn-primary" style="padding:11px 16px;font-size:14px;">Scan Your Site Free →</a>
+              <a href="/schema-generator/" class="btn btn-secondary" style="padding:11px 16px;font-size:14px;">Build Trade Schema</a>
+              <a href="/llms-generator/" class="btn btn-secondary" style="padding:11px 16px;font-size:14px;">Build llms.txt</a>
+            </div>
+          </div>
         </div>
 
         <p class="kicker">Websites &amp; Directories By Trade</p>
@@ -1685,6 +1810,8 @@
         <p class="kicker">Live Services, Tools &amp; Research</p>
         <div class="home-map-services">
           <a href="/audit/"><span>Free Google &amp; AI Site Scanner</span><span>→</span></a>
+          <a href="/llms-generator/"><span>Free llms.txt Generator</span><span>→</span></a>
+          <a href="/schema-generator/"><span>Free LocalBusiness Schema Generator</span><span>→</span></a>
           <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer"><span>$260 AI Search-Ready Website</span><span>→</span></a>
           <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer"><span>$17 Written Visibility Check</span><span>→</span></a>
           <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer"><span>$143 Live Setup &amp; Walkthrough</span><span>→</span></a>
@@ -1739,12 +1866,13 @@
           <h4>Cite</h4>
           <ul>
             <li><a href="/audit/">Free Site Audit</a></li>
+            <li><a href="/llms-generator/">Free llms.txt Generator</a></li>
+            <li><a href="/schema-generator/">Free Schema Generator</a></li>
             <li><a href="#how-it-works">How Cite Works</a></li>
             <li><a href="#visibility-check">$17 Visibility Check</a></li>
             <li><a href="#compare">Cite vs. Theo &amp; Wix</a></li>
             <li><a href="/blog/">Blog &amp; Guides</a></li>
             <li><a href="/contact/">Contact Us</a></li>
-            <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
 
@@ -1825,6 +1953,88 @@
           theo.textContent = data[key].theo;
           wix.textContent = data[key].wix;
           agency.textContent = data[key].agency;
+        });
+      });
+
+      const tradeData = {
+        landscaping: {
+          schema: '@type: Landscaper',
+          title: 'Landscaping, Artificial Turf & Paver Contractors',
+          desc: 'Homeowners searching for turf, pavers, or rock cleanups want proof you work in their exact town and an instant way to request a yard quote from their phone.',
+          prompt: '“Who installs pet-friendly artificial turf and pavers in San Tan Valley or Queen Creek with strong Google reviews?”',
+          items: [
+            'Explicit town & ZIP service coverage (85140–85144) in title, H1, and areaServed schema',
+            'Clickable mobile tel: button and open AI crawler access (8 bots + Cloudflare WAF check)',
+            'Clean /llms.txt listing turf, rock, pavers & free estimate terms so AI assistants cite real services'
+          ]
+        },
+        roofing: {
+          schema: '@type: RoofingContractor / HVACBusiness',
+          title: 'Roofing, Monsoon Repair & HVAC Specialists',
+          desc: 'When a tile leaks or AC dies at 110°F, homeowners call the first trustworthy local pro whose site loads instantly on mobile with clear license proof.',
+          prompt: '“Best licensed local roofer or AC repair near Queen Creek with fast response and no sales pressure?”',
+          items: [
+            'Fast HTTPS mobile response (<2s) with zero noindex traps or broken www redirects',
+            'RoofingContractor / HVACBusiness JSON-LD matching license info, hours & clickable tel: link',
+            'Emergency repair & tune-up FAQs structured in FAQPage schema + /llms.txt'
+          ]
+        },
+        handyman: {
+          schema: '@type: HomeAndConstructionBusiness',
+          title: 'Handyman, Drywall & Home Remodeling Pros',
+          desc: 'Many top-rated handymen have 100+ Google reviews but no standalone website—letting search engines guess which repairs and towns they actually take.',
+          prompt: '“Reliable handyman in San Tan Valley for drywall repair, ceiling fans, and punch-list projects?”',
+          items: [
+            'Clear service list in H1, visible copy, and /llms.txt so Google & AI match specific small jobs',
+            'Service-area LocalBusiness JSON-LD (no home street address required)',
+            'Consistent business name & phone matching Google Business Profile, Facebook & local directories'
+          ]
+        },
+        painting: {
+          schema: '@type: HousePainter / GeneralContractor',
+          title: 'Interior/Exterior Painters, Concrete & Epoxy Crews',
+          desc: 'Visual trades win when their site backs up Facebook before-and-after posts with clean Open Graph previews, clear service areas, and fast estimate forms.',
+          prompt: '“Local exterior house painter or concrete patio contractor in East Valley with solid reviews?”',
+          items: [
+            'Complete Open Graph tags so shared project links look sharp in Facebook comments & SMS',
+            'HousePainter or GeneralContractor JSON-LD linking Facebook & portfolio profiles via sameAs',
+            'XML sitemap + open OAI-SearchBot, PerplexityBot & Claude-SearchBot crawler rules'
+          ]
+        },
+        auto: {
+          schema: '@type: AutoRepair',
+          title: 'Independent Auto Repair Shops & Mobile Mechanics',
+          desc: 'Drivers searching near them check hours, phone number, and specialties (brakes, AC, diagnostics) in seconds—missing schema or slow pages lose the bay.',
+          prompt: '“Honest independent auto repair or mobile mechanic near San Tan Valley for brakes and AC?”',
+          items: [
+            'AutoRepair JSON-LD with verified hours, location/service towns, and clickable mobile phone link',
+            'Clear /llms.txt detailing makes serviced, diagnostics, and appointment options',
+            'Clean canonical URL and zero edge-WAF crawler blocks hiding service pages from AI search'
+          ]
+        }
+      };
+
+      const tradeBtns = document.querySelectorAll('.trade-tab-btn');
+      const tSchema = document.getElementById('trade-schema-pill');
+      const tTitle = document.getElementById('trade-panel-title');
+      const tDesc = document.getElementById('trade-panel-desc');
+      const tPrompt = document.getElementById('trade-panel-prompt');
+      const tList = document.getElementById('trade-panel-list');
+
+      tradeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = tradeData[btn.dataset.trade];
+          if (!item) return;
+          tradeBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          tSchema.textContent = item.schema;
+          tTitle.textContent = item.title;
+          tDesc.textContent = item.desc;
+          tPrompt.textContent = item.prompt;
+          tList.innerHTML = item.items.map((txt) => `<li>${txt}</li>`).join('');
         });
       });
     })();

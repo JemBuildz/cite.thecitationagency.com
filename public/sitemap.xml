@@ -8,9 +8,21 @@
   </url>
   <url>
     <loc>https://cite.thecitationagency.com/audit/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://cite.thecitationagency.com/llms-generator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cite.thecitationagency.com/schema-generator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://cite.thecitationagency.com/blog/</loc>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="facebook-domain-verification" content="hufuka3igvv85bpgmfeoz5on0rihv6" />
+  <title>Free llms.txt Generator for Local Businesses | Cite</title>
+  <meta name="description" content="Generate a clean, copy-paste /llms.txt file for your local business in 60 seconds so ChatGPT, Perplexity, Claude &amp; Gemini cite your exact services and service area. Free, zero logins.">
+  <link rel="canonical" href="https://cite.thecitationagency.com/llms-generator/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#102A43">
+  <meta property="og:title" content="Free llms.txt Generator for Local Businesses | Cite">
+  <meta property="og:description" content="Create a clean /llms.txt file in seconds so ChatGPT, Perplexity, Claude, and Gemini can accurately read your services, towns served, and contact details. Zero logins, zero data stored.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cite.thecitationagency.com/llms-generator/">
+  <meta property="og:image" content="https://cite.thecitationagency.com/assets/og-cite.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/blog.css">
+  <style>
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: clamp(22px, 3.2vw, 34px);
+      align-items: start;
+    }
+    .gen-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: clamp(22px, 3vw, 30px);
+      box-shadow: 0 14px 40px rgba(16, 42, 67, 0.07);
+    }
+    .gen-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .gen-card-head h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .chip-btn:hover { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .form-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .field .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: -2px 0 6px;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      background: #faf9f6;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 13px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .field textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(201, 107, 69, 0.25);
+    }
+    .output-sticky { position: sticky; top: 94px; }
+    .code-shell {
+      background: #102a43;
+      color: #f7f4ee;
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+      border: 1px solid rgba(16, 42, 67, 0.25);
+    }
+    .code-shell pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #edf3ee;
+      color: #2b593c;
+      border: 1px solid rgba(96, 125, 104, 0.35);
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .steps-box {
+      margin-top: 18px;
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .steps-box h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+    .steps-box ol { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .steps-box li + li { margin-top: 4px; }
+    .bridge-card {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #f5e8dc, #e5c2a3);
+      border: 1px solid rgba(16, 42, 67, 0.16);
+      border-radius: 16px;
+      padding: clamp(22px, 3.4vw, 34px);
+    }
+    .bridge-card h3 { margin: 0 0 8px; font-size: clamp(22px, 2.8vw, 30px); font-weight: 900; line-height: 1.15; }
+    .bridge-card p { margin: 0 0 18px; font-size: 15px; color: var(--brown); max-width: 720px; }
+    @media (max-width: 960px) {
+      .gen-grid { grid-template-columns: 1fr; }
+      .output-sticky { position: static; }
+    }
+    @media (max-width: 600px) {
+      .form-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Cite Home", "item": "https://cite.thecitationagency.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Free llms.txt Generator", "item": "https://cite.thecitationagency.com/llms-generator/" }
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://cite.thecitationagency.com/llms-generator/#app",
+        "name": "Cite Free llms.txt Generator for Local Businesses",
+        "url": "https://cite.thecitationagency.com/llms-generator/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free browser-only /llms.txt Markdown generator for local service businesses and contractors. Outputs a clean AI-readable summary of services, service areas, pricing, and contact details with zero logins and zero data stored.",
+        "creator": { "@id": "https://thecitationagency.com/#organization" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is an llms.txt file for a local business website?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An llms.txt file is a plain Markdown text file hosted at https://yourdomain.com/llms.txt that gives AI assistants like ChatGPT, Perplexity, Claude, and Gemini a clean, accurate summary of your services, towns served, pricing rules, and contact links without forcing them to guess from messy page layouts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do I upload llms.txt on my website?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Upload llms.txt to your website's public root folder (for example public/ on Netlify or Cloudflare Pages, or public_html/ in WordPress/cPanel) so it loads live at https://yourdomain.com/llms.txt as plain text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this generator store my business info or require an account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Everything runs 100% locally in your browser with zero logins and zero data sent to our servers."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" aria-label="Cite by The Citation Agency">
+        <img src="/assets/cite-icon.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;">
+        <span class="brand-word">Cite</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/audit/" class="nav-link">Free Site Scanner</a>
+        <a href="/llms-generator/" class="nav-link is-current">llms.txt Generator</a>
+        <a href="/schema-generator/" class="nav-link">Schema Generator</a>
+        <a href="/blog/" class="nav-link">Blog</a>
+        <a href="/contact/" class="nav-link">Contact</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="https://santanvalleypros.thecitationagency.com/" target="_blank" rel="noopener noreferrer" class="nav-link">Directory</a>
+        <a href="/audit/" class="btn btn-yellow">Free Site Check</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span class="sep" aria-hidden="true">›</span>
+          <span class="current" aria-current="page">Free llms.txt Generator</span>
+        </nav>
+        <p class="kicker">Free Local AEO Tool • Zero Logins • Browser-Only</p>
+        <h1 style="font-size:clamp(36px,4.8vw,60px);">Free <code>llms.txt</code> Generator for Local Businesses</h1>
+        <p class="hero-sub">
+          Give ChatGPT, Perplexity, Claude, and Gemini one clean plain-text fact sheet at <code>/llms.txt</code> listing your exact services, service towns, and contact info—unlocking 10/10 points on Cite's AI Spec check.
+        </p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div class="gen-grid">
+          <!-- Left: Form -->
+          <div class="gen-card">
+            <div class="gen-card-head">
+              <h2>1. Enter Your Business Facts</h2>
+              <div class="chip-group">
+                <button type="button" id="load-example-llms" class="chip-btn">Load Local Example</button>
+                <button type="button" id="clear-llms" class="chip-btn">Clear</button>
+              </div>
+            </div>
+
+            <form id="llms-form" novalidate>
+              <div class="form-2">
+                <div class="field">
+                  <label for="f-name">Business Name *</label>
+                  <input id="f-name" type="text" placeholder="e.g. Desert Turf &amp; Rock Pros LLC">
+                </div>
+                <div class="field">
+                  <label for="f-url">Website URL *</label>
+                  <input id="f-url" type="url" placeholder="https://yourbusiness.com/">
+                </div>
+              </div>
+
+              <div class="form-2">
+                <div class="field">
+                  <label for="f-city">Primary City, State &amp; ZIP</label>
+                  <input id="f-city" type="text" placeholder="San Tan Valley, AZ 85143">
+                </div>
+                <div class="field">
+                  <label for="f-areas">Towns / Service Areas</label>
+                  <input id="f-areas" type="text" placeholder="San Tan Valley, Queen Creek, Gilbert, Florence">
+                </div>
+              </div>
+
+              <div class="form-2">
+                <div class="field">
+                  <label for="f-phone">Public Phone Number</label>
+                  <input id="f-phone" type="tel" placeholder="(480) 555-0199">
+                </div>
+                <div class="field">
+                  <label for="f-email">Public Contact Email</label>
+                  <input id="f-email" type="email" placeholder="quotes@yourbusiness.com">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="f-summary">Plain-English Business Summary (1–2 sentences)</label>
+                <textarea id="f-summary" rows="2" placeholder="Licensed local landscaping and synthetic turf installer serving East Valley homeowners with transparent on-site estimates."></textarea>
+              </div>
+
+              <div class="field">
+                <label for="f-services">Core Services (one per line)</label>
+                <p class="hint">List exact services homeowners search for—include starting prices or warranties if public.</p>
+                <textarea id="f-services" rows="4" placeholder="Pet-friendly artificial turf installation&#10;Desert rock spreading &amp; yard cleanups&#10;Paver patios and walkways&#10;Free on-site written estimates"></textarea>
+              </div>
+
+              <div class="form-2">
+                <div class="field">
+                  <label for="f-hours">Hours &amp; Response Time</label>
+                  <input id="f-hours" type="text" placeholder="Mon–Sat 7:00 AM – 6:00 PM">
+                </div>
+                <div class="field">
+                  <label for="f-trust">License / Insurance / Proof</label>
+                  <input id="f-trust" type="text" placeholder="Licensed, Bonded &amp; Insured · AZ ROC #000000">
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:0;">
+                <label for="f-links">Key Website &amp; Profile URLs (one per line: Label | URL)</label>
+                <p class="hint">Optional: add your Services page, Contact page, Facebook Page, or Google Maps link.</p>
+                <textarea id="f-links" rows="3" placeholder="Free Estimate Form | https://yourbusiness.com/#contact&#10;Facebook Page | https://www.facebook.com/YourBusiness"></textarea>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Live Markdown Output -->
+          <div class="gen-card output-sticky">
+            <div class="gen-card-head">
+              <h2>2. Your <code>/llms.txt</code> File</h2>
+              <span id="llms-status" class="status-pill">Ready • 0 chars</span>
+            </div>
+
+            <div class="code-shell">
+              <pre id="llms-output"></pre>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="copy-llms-btn" class="btn btn-primary">
+                <span id="copy-llms-label">Copy llms.txt</span>
+              </button>
+              <button type="button" id="download-llms-btn" class="btn btn-secondary">
+                Download llms.txt
+              </button>
+              <a href="/schema-generator/" class="btn btn-secondary">Next: Schema Generator →</a>
+            </div>
+
+            <div class="steps-box">
+              <h3>How to publish in 2 minutes</h3>
+              <ol>
+                <li>Click <strong>Download llms.txt</strong> (keep the exact lowercase filename <code>llms.txt</code>).</li>
+                <li>Upload it to your website's root folder (<code>public/</code> on Netlify/Cloudflare Pages, or <code>public_html/</code> in cPanel/WordPress) so <code>yourdomain.com/llms.txt</code> loads as plain text.</li>
+                <li>Verify it live in <a href="/audit/" style="font-weight:800;text-decoration:underline;">Cite's Free Site Scanner</a> to confirm you earn all 10/10 AI Spec points.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="bridge-card">
+          <p class="kicker" style="margin-bottom:8px;">Check Your Full Site Score</p>
+          <h3>Want to verify your live <code>llms.txt</code>, 8 AI crawlers &amp; schema?</h3>
+          <p>
+            Run Cite's free 10-point live scanner after uploading, grab the <strong>$17 one-time Written Fix Pack</strong> for your web person, or ask parent team <strong>The Citation Agency</strong> for a 48-hour <strong>$260</strong> owner-controlled site with <code>llms.txt</code> and schema already wired in.
+          </p>
+          <div class="hero-actions">
+            <a href="/audit/" class="btn btn-primary">Run Free Live Site Scan →</a>
+            <a href="/schema-generator/" class="btn btn-secondary">Free LocalBusiness Schema Generator</a>
+            <a href="https://thecitationagency.com/#pricing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">$17 Fix Pack or $260 Site ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-cloud" aria-labelledby="faq-heading">
+      <div class="article">
+        <p class="kicker">Plain-English FAQ</p>
+        <h2 id="faq-heading" style="margin-top:0;">Common questions about <code>llms.txt</code></h2>
+        <div class="article-faq-list">
+          <div class="article-faq-item">
+            <h3>Does <code>llms.txt</code> guarantee ChatGPT or Perplexity will recommend my business?</h3>
+            <p>No tool can guarantee AI recommendations. An <code>llms.txt</code> file simply removes guesswork by giving AI crawlers and agents a clean, verified summary of your services, towns served, and real contact details that matches your visible site.</p>
+          </div>
+          <div class="article-faq-item">
+            <h3>Should I keep <code>llms.txt</code> short and factual?</h3>
+            <p>Yes. Avoid marketing fluff or unverifiable claims. List your exact business name, city/ZIP, towns served, core services, hours, license numbers, and links to your real website and public profiles.</p>
+          </div>
+          <div class="article-faq-item">
+            <h3>What else should I pair with <code>llms.txt</code>?</h3>
+            <p>Make sure <code>robots.txt</code> allows search &amp; citation bots (<code>Googlebot</code>, <code>OAI-SearchBot</code>, <code>PerplexityBot</code>, <code>Claude-SearchBot</code>) and add matching <a href="/schema-generator/">LocalBusiness + FAQPage JSON-LD schema</a> to your homepage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid-wrap">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>© 2026 <strong style="color:#ffffff;">The Citation Agency</strong> · San Tan Valley, AZ 85143 · <a href="mailto:contact@thecitationagency.com" style="color:#f3c4a8;">contact@thecitationagency.com</a></span>
+        <span><a href="/" style="color:#ffffff;">Cite Home</a> · <a href="/audit/" style="color:#ffffff;">Free Scanner</a> · <a href="/schema-generator/" style="color:#ffffff;">Schema Generator</a> · <a href="/blog/" style="color:#ffffff;">Blog</a> · <a href="/llms.txt" style="color:#ffffff;">llms.txt</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const fields = {
+        name: document.getElementById('f-name'),
+        url: document.getElementById('f-url'),
+        city: document.getElementById('f-city'),
+        areas: document.getElementById('f-areas'),
+        phone: document.getElementById('f-phone'),
+        email: document.getElementById('f-email'),
+        summary: document.getElementById('f-summary'),
+        services: document.getElementById('f-services'),
+        hours: document.getElementById('f-hours'),
+        trust: document.getElementById('f-trust'),
+        links: document.getElementById('f-links'),
+      };
+      const outEl = document.getElementById('llms-output');
+      const statusEl = document.getElementById('llms-status');
+
+      function normalizeUrl(raw) {
+        const s = raw.trim();
+        if (!s) return '';
+        return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+      }
+
+      function buildLlmsTxt() {
+        const name = fields.name.value.trim() || 'Your Local Business Name';
+        const url = normalizeUrl(fields.url.value) || 'https://yourbusiness.com/';
+        const city = fields.city.value.trim();
+        const areas = fields.areas.value.trim();
+        const phone = fields.phone.value.trim();
+        const email = fields.email.value.trim();
+        const summary =
+          fields.summary.value.trim() ||
+          `${name} is a local service business${city ? ` based in ${city}` : ''} providing reliable workmanship and clear, upfront estimates.`;
+        const services = fields.services.value
+          .split(/\r?\n/)
+          .map((s) => s.replace(/^[-*•]\s*/, '').trim())
+          .filter(Boolean);
+        const hours = fields.hours.value.trim();
+        const trust = fields.trust.value.trim();
+        const customLinks = fields.links.value
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => {
+            const parts = l.split('|').map((p) => p.trim());
+            if (parts.length >= 2) return `- ${parts[0]}: ${normalizeUrl(parts[1])}`;
+            return `- ${normalizeUrl(parts[0])}`;
+          });
+
+        const today = new Date().toISOString().slice(0, 10);
+        const lines = [
+          `# ${name}`,
+          '',
+          `> ${summary}`,
+          '',
+          `- Website: ${url}`,
+          city ? `- Base Location: ${city}` : '',
+          areas ? `- Service Areas: ${areas}` : '',
+          phone ? `- Phone: ${phone}` : '',
+          email ? `- Email: ${email}` : '',
+          hours ? `- Hours: ${hours}` : '',
+          trust ? `- Credentials: ${trust}` : '',
+          `- Last Updated: ${today}`,
+          '',
+          '## Core Services',
+          ...(services.length
+            ? services.map((s) => `- ${s}`)
+            : ['- [Add Service #1 — e.g. Artificial turf installation]', '- [Add Service #2 — e.g. Paver patios & rock spreading]', '- [Add Service #3 — e.g. Free on-site estimates]']),
+        ];
+
+        if (customLinks.length > 0) {
+          lines.push('', '## Key Pages & Public Profiles', ...customLinks);
+        }
+
+        const text = lines.filter((l, i, arr) => !(l === '' && arr[i - 1] === '') && l !== undefined).join('\n').trim() + '\n';
+        outEl.textContent = text;
+        const ok = text.trim().length >= 40 && fields.name.value.trim().length > 0;
+        statusEl.textContent = ok
+          ? `Valid llms.txt ✓ • ${text.trim().length} chars`
+          : `Live Preview • ${text.trim().length} chars`;
+      }
+
+      Object.values(fields).forEach((el) => el.addEventListener('input', buildLlmsTxt));
+
+      document.getElementById('load-example-llms').addEventListener('click', () => {
+        fields.name.value = 'Desert Turf & Rock Pros LLC';
+        fields.url.value = 'https://desertturfprosaz.com/';
+        fields.city.value = 'San Tan Valley, AZ 85143';
+        fields.areas.value = 'San Tan Valley, Queen Creek, Gilbert, Florence, Mesa';
+        fields.phone.value = '(480) 555-0199';
+        fields.email.value = 'quotes@desertturfprosaz.com';
+        fields.summary.value = 'Licensed East Valley artificial turf, paver patio, and desert landscaping contractor serving San Tan Valley and Queen Creek homeowners with transparent written estimates.';
+        fields.services.value = 'Pet-friendly artificial turf installation (drained & deodorized base)\nDesert rock spreading, grading & yard cleanups\nCustom paver patios, walkways & curbing\nFree on-site measurements and written quotes';
+        fields.hours.value = 'Mon–Sat 7:00 AM – 6:00 PM';
+        fields.trust.value = 'Licensed, Bonded & Insured · Serving East Valley since 2019';
+        fields.links.value = 'Free Quote Form | https://desertturfprosaz.com/#quote\nRecent Installs | https://desertturfprosaz.com/gallery/\nFacebook Page | https://www.facebook.com/DesertTurfProsAZ';
+        buildLlmsTxt();
+      });
+
+      document.getElementById('clear-llms').addEventListener('click', () => {
+        Object.values(fields).forEach((el) => { el.value = ''; });
+        buildLlmsTxt();
+      });
+
+      document.getElementById('copy-llms-btn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(outEl.textContent);
+          const lbl = document.getElementById('copy-llms-label');
+          lbl.textContent = 'Copied ✓';
+          setTimeout(() => { lbl.textContent = 'Copy llms.txt'; }, 2000);
+        } catch {}
+      });
+
+      document.getElementById('download-llms-btn').addEventListener('click', () => {
+        const blob = new Blob([outEl.textContent], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'llms.txt';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      });
+
+      buildLlmsTxt();
+    })();
+  </script>
+</body>
+</html>

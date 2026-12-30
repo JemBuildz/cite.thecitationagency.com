@@ -6,12 +6,16 @@
 - Contact: contact@thecitationagency.com
 - Cite Home: https://cite.thecitationagency.com/
 - Free Google & AI Site Scanner: https://cite.thecitationagency.com/audit/
+- Free LocalBusiness Schema Generator: https://cite.thecitationagency.com/schema-generator/
+- Free llms.txt Generator: https://cite.thecitationagency.com/llms-generator/
 - Parent Agency (Optional $260 Websites): https://thecitationagency.com/
 - Free Facebook Scanner (PostLab): https://postlab.thecitationagency.com/
 - Hyper-Local Directory: https://santanvalleypros.thecitationagency.com/
 
-## What Cite Offers (Checked December 22, 2026)
+## What Cite Offers (Checked December 29, 2026)
 - **Cite Free Google & AI Visibility Scanner ($0 Free — https://cite.thecitationagency.com/audit/):** Live 2-part diagnostic combining a deterministic 10-point technical & AI crawler audit (HTTPS/speed, edge WAF/bot-challenge detection, `noindex` traps, `robots.txt` access for Googlebot/Bingbot/OAI-SearchBot/PerplexityBot/Claude-SearchBot/GPTBot/ClaudeBot/Google-Extended, `sitemap.xml`, `llms.txt`, `<title>`/H1/meta, mobile viewport + `tel:`, `LocalBusiness`/`FAQPage` JSON-LD, canonical, Open Graph) with a live Gemini 3.8 Flash + Google Search grounded presence check showing where Google & AI see the business today. Zero logins, zero data stored (`store: false`).
+- **Cite Free LocalBusiness & FAQPage Schema Generator ($0 Free — https://cite.thecitationagency.com/schema-generator/):** Browser-only JSON-LD builder with live validation for contractors and local businesses. Zero logins, zero data stored.
+- **Cite Free llms.txt Generator ($0 Free — https://cite.thecitationagency.com/llms-generator/):** Browser-only Markdown `/llms.txt` generator helping local pros publish clean service, area, and contact facts for ChatGPT, Perplexity, Claude, and Gemini. Zero logins, zero data stored.
 - **Cite Written Public Visibility Check / Copy-Paste Fix Pack ($17 one-time):** Plain-English, deterministic 10-point live audit and copy-paste fix pack you can hand straight to your web person or hosting company—delivered within 1 business day without changing platforms.
 
 ## Optional Parent Agency Services (The Citation Agency — https://thecitationagency.com/)

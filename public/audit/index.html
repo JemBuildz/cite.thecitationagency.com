@@ -85,6 +85,77 @@
       font-weight: 700;
       color: var(--muted);
     }
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin: -4px 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .demo-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cloud);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .demo-chip:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+    #pre-scan-preview[hidden] { display: none !important; }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .preview-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .preview-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .preview-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .preview-tools-bar {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .preview-tools-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
     .loading-box {
       margin-top: 16px;
       background: var(--cloud);
@@ -321,10 +392,11 @@
       .results-grid-top,
       .ai-cols,
       .checks-grid { grid-template-columns: 1fr; }
-      .crawler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crawler-grid,
+      .preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 600px) {
-      .form-grid-2, .crawler-grid { grid-template-columns: 1fr; }
+      .form-grid-2, .crawler-grid, .preview-grid { grid-template-columns: 1fr; }
     }
   </style>
   <script type="application/ld+json">
@@ -362,9 +434,9 @@
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="/#how-it-works" class="nav-link">How Cite Works</a>
+        <a href="/llms-generator/" class="nav-link">llms.txt Generator</a>
+        <a href="/schema-generator/" class="nav-link">Schema Generator</a>
         <a href="/#postlab" class="nav-link">PostLab Free</a>
-        <a href="/#compare" class="nav-link">Compare</a>
-        <a href="/contact/" class="nav-link">Contact Us</a>
         <a href="/blog/" class="nav-link">Blog</a>
       </nav>
       <div class="topbar-actions">
@@ -403,6 +475,13 @@
                 <input id="audit-url" name="url" type="url" required placeholder="https://yourbusiness.com" autocomplete="url">
               </div>
 
+              <div class="demo-row" aria-label="Try a live sample scan">
+                <span>Try sample:</span>
+                <button type="button" class="demo-chip" data-demo-url="https://thecitationagency.com/">thecitationagency.com</button>
+                <button type="button" class="demo-chip" data-demo-url="https://jembuildz.com/">jembuildz.com</button>
+                <button type="button" class="demo-chip" data-demo-url="https://ccservicesaz.com/">ccservicesaz.com (WAF example)</button>
+              </div>
+
               <div class="form-grid-2">
                 <div class="field">
                   <label for="audit-biz">Business Name <span style="font-weight:500;color:var(--muted);">(optional)</span></label>
@@ -431,6 +510,39 @@
 
               <div id="audit-error" class="error-banner" role="alert" hidden></div>
             </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pre-Scan Report Coverage Preview -->
+    <section id="pre-scan-preview" class="band band-cloud" aria-labelledby="preview-heading">
+      <div class="container">
+        <p class="kicker" style="margin-bottom:6px;">Your Live Report Will Open Here</p>
+        <h2 id="preview-heading" style="margin:0;font-size:clamp(22px,2.8vw,30px);font-weight:900;letter-spacing:-0.02em;">Enter any public URL—or tap a sample above—to inspect 4 live visibility modules</h2>
+        <div class="preview-grid">
+          <div class="preview-card">
+            <h3>1. 0–100 Technical Score</h3>
+            <p>Checks live HTTPS, load speed, <code>noindex</code> traps, XML sitemap, <code>llms.txt</code>, title/H1 clarity, and click-to-call phone links.</p>
+          </div>
+          <div class="preview-card">
+            <h3>2. 8-Bot Matrix &amp; WAF Check</h3>
+            <p>Tests <code>robots.txt</code> for Google, Bing, ChatGPT, Perplexity &amp; Claude crawlers—plus flags Cloudflare/edge WAF bot challenges.</p>
+          </div>
+          <div class="preview-card">
+            <h3>3. Live Google &amp; AI Presence</h3>
+            <p>Runs live grounded Google Search to see whether your site and third-party web profiles show up for real buyer searches.</p>
+          </div>
+          <div class="preview-card">
+            <h3>4. Exact Top 3 Blockers</h3>
+            <p>Plain-English blockers ranked by impact so you can fix gaps yourself using our free generators or hand off the $17 Fix Pack.</p>
+          </div>
+        </div>
+        <div class="preview-tools-bar">
+          <span><strong style="color:var(--ink);">Already know what's missing?</strong> Build copy-paste files free right now (zero logins):</span>
+          <div class="preview-tools-links">
+            <a href="/llms-generator/" class="btn btn-secondary" style="padding:9px 14px;font-size:13px;">Free llms.txt Generator →</a>
+            <a href="/schema-generator/" class="btn btn-secondary" style="padding:9px 14px;font-size:13px;">Free LocalBusiness Schema Generator →</a>
           </div>
         </div>
       </div>
@@ -546,7 +658,7 @@
     <div class="footer-grid-wrap">
       <div class="footer-bottom" style="padding-top:0;">
         <span>© 2026 <strong style="color:#ffffff;">The Citation Agency</strong> · San Tan Valley, AZ 85143 · <a href="mailto:contact@thecitationagency.com" style="color:#f3c4a8;">contact@thecitationagency.com</a></span>
-        <span><a href="/" style="color:#ffffff;">Cite Home</a> · <a href="/blog/" style="color:#ffffff;">Blog</a> · <a href="/contact/" style="color:#ffffff;">Contact</a> · <a href="/llms.txt" style="color:#ffffff;">llms.txt</a></span>
+        <span><a href="/" style="color:#ffffff;">Cite Home</a> · <a href="/llms-generator/" style="color:#ffffff;">llms.txt Generator</a> · <a href="/schema-generator/" style="color:#ffffff;">Schema Generator</a> · <a href="/blog/" style="color:#ffffff;">Blog</a> · <a href="/contact/" style="color:#ffffff;">Contact</a> · <a href="/llms.txt" style="color:#ffffff;">llms.txt</a></span>
       </div>
     </div>
   </footer>
@@ -562,6 +674,7 @@
       const loadingBox = document.getElementById('audit-loading');
       const errorBox = document.getElementById('audit-error');
       const resultsEl = document.getElementById('audit-results');
+      const preScanPreview = document.getElementById('pre-scan-preview');
       let lastReport = null;
 
       function esc(str) {
@@ -654,6 +767,7 @@
             ? 'Grab the $17 fix pack—or ask The Citation Agency for a fresh $260 site'
             : 'Push your score to 100/100 with Cite\'s $17 copy-paste fix pack';
 
+        if (preScanPreview) preScanPreview.hidden = true;
         resultsEl.hidden = false;
         resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -695,6 +809,16 @@
           url,
           businessName: bizInput.value.trim(),
           cityTrade: cityInput.value.trim(),
+        });
+      });
+
+      document.querySelectorAll('.demo-chip[data-demo-url]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const demoUrl = chip.dataset.demoUrl;
+          urlInput.value = demoUrl;
+          bizInput.value = '';
+          cityInput.value = '';
+          runScan({ url: demoUrl, businessName: '', cityTrade: '' });
         });
       });
 
